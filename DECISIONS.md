@@ -37,3 +37,10 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 ## 2026-12-18 — BPM by microphone is not accurate enough (proposal, not decided)
 **Test (Marco):** two records played at 117 and 107 BPM. The mic analysis gave 123 (+5%) and 124 (+16%, the louder one).
 **Proposal:** tap tempo (button or space bar) replaces recording as the main way to capture a BPM. Waiting for Marco's OK.
+
+## 2026-12-18 — Reorganisation executed (pre-approved by Marco: renames, new repos, pushes after review, hub deploy, old build off)
+- GitHub repos are now **mrc107/trackClaudio** (was djAdmin) and **mrc107/labClaudio** (was djadmin-labels). GitHub redirects the old names. New private **mrc107/soundClaudio** (hub) and **mrc107/crateClaudio**.
+- **The website is deployed from the hub**: `npx wrangler deploy` in `~/Documents/GitHub/soundClaudio`, same worker `djadmin`, URL and Access login. Push-to-deploy (a GitHub Action, or Workers Builds on the hub repo) is a later step.
+- **The old Workers build on trackClaudio is off** (auto-build and previews). trackClaudio no longer contains the site. **Why:** two deploy sources for one worker would overwrite each other.
+- **Python environments** live in `~/Library/Application Support/labClaudio/venvs` (`venvs.py`). **Why:** iCloud offloaded and renamed them.
+- **The Discogs token** is in the macOS Keychain, not in `~/.zshrc`.
