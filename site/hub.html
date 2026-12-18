@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>soundClaudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Same palette and type as index.html (copied, since index.html keeps its CSS inline). */
+:root{color-scheme:dark;--bg:#141210;--card:#1d1a17;--line:#2e2924;--ink:#f1ebe2;--mute:#a59c90;--acc:#ff6a1a;--wish:#e8c547;--ok:#7bc47f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
+a{color:inherit}
+header{padding:14px max(3vw,12px) 8px}
+h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:16px;margin:0;font-weight:600}
+.count{color:var(--mute);font-family:'Archivo Narrow','Arial Narrow',sans-serif}
+main{padding:0 max(3vw,12px) 24px;display:grid;gap:8px;max-width:720px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--acc);outline:none}
+.ctx{color:var(--mute);font-size:13px}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:500 13px 'Archivo Narrow','Arial Narrow',sans-serif;text-decoration:none}
+a.tag:hover,a.tag:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
+.ok{color:var(--ok)}.warn{color:var(--wish)}
+.soon{opacity:.55}
+</style>
+</head>
+<body>
+<header>
+  <h1>soundClaudio</h1>
+  <div class="count">djAdmin, labels and shelving in one place</div>
+</header>
+<main>
+  <section class="card">
+    <h2>trackClaudio (djAdmin)</h2>
+    <div class="ctx">Orders, arrivals and totals.</div>
+    <nav class="links">
+      <a class="tag" href="index.html">Inbox</a>
+      <a class="tag" href="arrivals.html">Arrivals</a>
+      <a class="tag" href="totals.html">Totals</a>
+      <a class="tag" href="settings.html">Settings</a>
+    </nav>
+  </section>
+  <section class="card">
+    <h2>labClaudio (labels)</h2>
+    <div class="ctx" id="labels" aria-live="polite">Checking the labels app...</div>
+  </section>
+  <section class="card soon">
+    <h2>crateClaudio (shelving)</h2>
+    <div class="ctx">Coming soon.</div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+// Same address rule as arrivals.html: a per-browser override from Settings wins over config.js.
+var LABELS = (function () { var o = localStorage.getItem("djadmin.labelsUrl"); return String(o === null ? ((window.DJADMIN && window.DJADMIN.LABELS_URL) || "") : o).replace(/\/+$/, ""); })();
+(async function () {
+  var el = document.getElementById("labels");
+  function show(text, cls) { el.textContent = text; el.className = "ctx " + (cls || ""); }
+  if (!LABELS) { show("Not configured (LABELS_URL in config.js)."); return; }
+  try {
+    // Readable only if the labels app allows this site (CORS); then we can show app and version.
+    var r = await fetch(LABELS + "/ping", { cache: "no-store" });
+    var j = await r.json();
+    show("Running: " + (j.app || "labels app") + " " + (j.version || ""), "ok");
+    return;
+  } catch (e) { /* fall through to the opaque probe */ }
+  try {
+    await fetch(LABELS + "/ping", { mode: "no-cors", cache: "no-store" });
+    show("Running (version not readable from this site).", "ok");
+  } catch (e) {
+    show("Not running on this Mac.", "warn");
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[submodule "trackClaudio"]
+	path = trackClaudio
+	url = https://github.com/mrc107/trackClaudio.git
+[submodule "labClaudio"]
+	path = labClaudio
+	url = https://github.com/mrc107/labClaudio.git
+[submodule "crateClaudio"]
+	path = crateClaudio
+	url = https://github.com/mrc107/crateClaudio.git

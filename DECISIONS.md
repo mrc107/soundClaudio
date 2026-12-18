@@ -1,0 +1,39 @@
+# DECISIONS — soundClaudio
+
+## 2026-12-18 — Parent folder location
+**Decided:** `~/Documents/GitHub/soundClaudio` holds labClaudio (labels), trackClaudio (djAdmin) and, later, crateClaudio (shelving).
+**Why:** Marco's choice: keep it next to the other GitHub clones.
+**Rejected:** `~/soundClaudio`, which the plan recommended because it is outside iCloud.
+**Known risk:** iCloud syncs `~/Documents`. It has already caused "file only in the cloud" errors (Errno 11, dataless files) for the labels app.
+Mitigations to keep in mind:
+- keep `.venv`, `node_modules` and big data out of sync where possible;
+- if errors come back, a folder whose name ends in `.nosync` is skipped by iCloud.
+**Status:** folder created, nothing moved yet.
+
+## 2026-12-15 — djAdmin and labels stay separate
+Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and exposes api 1 (`/ping`, `/make`, …) for djAdmin. Breaking changes mean api 2.
+
+## 2026-12-18 — Decisions from session "Posizione app djAdmin-labels" (details: HANDOFF-posizione-session.md)
+- **soundClaudio is also the master website.** The djAdmin website (worker `djadmin`: `site/`, `worker/`, `wrangler.jsonc`) moves into its own soundClaudio repo, the hub that opens each app. The sub-repos attach as git submodules. **Why:** Marco wants one site from which every app is called.
+- **crateClaudio is a web page on soundClaudio**, not a local app and not a monorepo with labClaudio. Only printing and BPM recording/saving call labClaudio on the Mac. **Why:** browsing needs only data; the printer, audio and local files exist only on the Mac. This supersedes the earlier "monorepo for lab+crate" recommendation.
+- **GitHub:** rename djAdmin → trackClaudio and djadmin-labels → labClaudio; create private soundClaudio and crateClaudio. Not executed yet. **Why it's safe:** the Cloudflare build is bound to the repo id, not the name.
+- **Nothing visible changes during the restructure.** Worker name `djadmin`, its URL and Access login, `/ping` app id `djadmin-labels`, port 8766 and LaunchAgent label all stay. **Why:** Marco asked for "100% sure nothing breaks"; renames come later as separate steps.
+- **Deploy from the Mac (`wrangler deploy`) during the move** (recommended, waiting for Marco's explicit yes). **Why:** `cf` cannot point the existing build at another repo without recreating it, which would mean re-entering the secrets.
+- **Spelling:** soundClaudio, trackClaudio, labClaudio, crateClaudio, always with a C.
+
+## 2026-12-18 — Main session for soundClaudio
+**Decided:** session `7fe50701-aef1-4b6a-8474-10fc98301049` (tagged project `soundClaudio`, section `main`) is the session that carries the reorganisation forward. Resume with `cd ~ && claude --resume 7fe50701-aef1-4b6a-8474-10fc98301049`, or through `cs`.
+**Why:** Marco has two earlier sessions on the same work: `60e0731c` "Posizione app" and `78b1fe6e` "Shelving". Both wrote their handoffs here (HANDOFF-posizione-session.md and HANDOFF.md) and should be closed, so that only one session changes files.
+
+## 2026-12-18 — Releases not in the Discogs collection (e.g. 38888133)
+**Decided (Marco):** a release ID typed on the Arrivals page that is not in the Discogs collection is **not** added to Discogs.
+- The app goes straight to making the label from the release data.
+- The BPM check runs as usual: if every BPM is already known it says so, then makes the label.
+**Why:** Marco wants labels before (or without) adding the record to his collection.
+**Status:** not implemented.
+- Today such a release gives 0 track rows: `rows_for_ids` and `cmd_run` only use collection instances.
+- `/missing` returns it as `unknown`, which `app.html` ignores, so the page falsely says "all BPMs found", then "No PDF".
+
+## 2026-12-18 — BPM by microphone is not accurate enough (proposal, not decided)
+**Test (Marco):** two records played at 117 and 107 BPM. The mic analysis gave 123 (+5%) and 124 (+16%, the louder one).
+**Proposal:** tap tempo (button or space bar) replaces recording as the main way to capture a BPM. Waiting for Marco's OK.

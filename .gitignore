@@ -1,0 +1,12 @@
+# timestamped backups
+*.bak_*
+
+# macOS
+.DS_Store
+
+# session handoffs stay local
+HANDOFF*.md
+
+# tool output
+.wrangler/
+node_modules/
