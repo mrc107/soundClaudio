@@ -51,3 +51,33 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - New order of trust (`bpm_store.RANK`): checked 8 › rekordbox 7 › beatport 5 › **tap 4** = deejay 4 › **mic 3** = manual 3 › field 2 › musicbrainz 1.
 **Why:** Marco's test showed the mic off by 5–16% (123 for 117, 124 for 107). A Beatport, Rekordbox or corrected value must always beat a tap, and old mic values must be replaceable.
 **Status:** not implemented (task 6).
+
+## 2026-12-19 — Releases outside the collection ARE added to Discogs (replaces the 2026-12-18 "never added" decision)
+**Decided (Marco):** a release searched by ID and labelled is added to the Discogs collection at the end of the Make-labels flow, after the user confirms in the last step, even if the BPM tap was skipped. Its locally saved BPMs then go into the Discogs BPM field.
+**Also decided:**
+- A BPM editor for releases that already have BPMs, or are in the collection without them: per track re-tap, re-scan (microphone), half, double, "played at 33" (a 45 rpm side played at 33⅓: ×0.741).
+- Learning genre tempo check: learns from Marco's own entries (tap / typed / confirmed) and Rekordbox only; a style keeps every tempo group the data supports, including groups at half / double of each other (e.g. Dub ~70 and ~140).
+- Tap page: "click here to tap with the space bar" when the embedded player has the keyboard; the Discogs vinyl tracklist is shown next to the player so titles can be compared before tapping.
+**Status:** planned, waiting for Marco's OK on the task list.
+**Status update (2026-12-19, overnight):** done — shipped in labClaudio v0.1.6 (add to Discogs at the end of Make labels, BPM editor, learned tempo guide, tap-page player + space-bar bar + tracklist).
+
+## 2026-12-19 — Learned tempos only STOP a fold, never start one
+**Decided:** the learned tempo guide (`arrivals/tempo_profile.py`) can only stop the built-in style rule from halving/doubling a BPM (a value near any learned guide of the track's styles is kept). It never starts a fold on its own.
+**Why:** a first version that let learned tempos fold changed 391 printed BPMs (e.g. a Rekordbox Dub track 64 -> 128). With the stop-only rule, 9 rows differ from before, and all of them are keeps (values left as they are).
+
+## 2026-12-19 — Per-style tempo check for mixed records (Marco 18a / 18b)
+**Decided:** a release with several styles gets each style's own range: a tapped/typed BPM passes if it is near a learned guide of any of its styles (Marco 18b). A warning names the style with the nearest guide. The hint on the tap page shows up to 3 styles ("Usual: Deep House ~124 · Dubstep ~70").
+**Also:** the Dubstep ~121 group is left as learned, no filtering (18a).
+**Effect:** small-share styles now count for the check, so fewer warnings on mixed records.
+
+## 2026-12-19 — Zero-margins label branch merged (D3)
+**Decided:** the `worktree-labels-zero-margins` branch is merged into labClaudio main. In the conflict main's measured margins were kept (`MARGIN_L/R/T/B = 6.0/3.0/1.4/1.9 mm` in `wide89/release/make_labels_info89.py`), because the branch's zero margins would have overridden the measured printable area; the branch's other intent (right margin 3 mm) was already in main.
+
+## 2026-12-19 — Discogs token: removed from shell history, not rotated (D1 / D2)
+**Decided:** the token's copies were cleaned out of the shell history, leaving the app's own copy working (D1). The token is NOT rotated (D2: no). A backup of the old history sits in the overnight backup folder until Marco deletes it.
+
+## 2026-12-19 — Service hardening and installer (items 19, 20, F4, F5)
+- **Origin check narrowed:** only script.google.com, `<name>-script.googleusercontent.com` and the service's own page (127.0.0.1 / localhost on its port) are answered. `[integration] script_hosts` in `djadmin.toml` can pin the exact Apps Script sandbox host; `POST /collection/add` from a sandbox needs it pinned.
+- **Collect progress streamed:** `arrivals.py collect` prints one result line per release, so the page shows "n of N done" while adding to Discogs. A 10-minute guard stops a quick retry from adding a second copy.
+- **/ping CORS:** the djAdmin website may read `GET /ping` (version shown on the hub) and nothing else.
+- **GUI installer venv:** the GUI installer uses the shared venv folder (`~/Library/Application Support/labClaudio/venvs`) like `setup.sh`, and asks "keep the current install / switch to this folder" when the service points at another checkout.

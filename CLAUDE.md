@@ -77,3 +77,14 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - Still open:
     - Marco: Access login check of `/` and `/hub.html`, one real print, the 38888133 browser check.
     - Low fixes: stub launchctl in `test_gui.py`; unknown-ID warning when mixed with missing BPMs; `/ping` CORS for the live site so `hub.html` can show the version; GUI installer repoint dialog and venv outside iCloud.
+- 2026-12-19 18:45: **Tasks 3, 4, 6 and F1–F3 done, reviewed, pushed.**
+  - labClaudio `57e7a4e` (labels for releases outside the collection), `4a2f7a8` (tap tempo; trust order beatport 5 > tap 4 > mic 3 = manual 3), `89bc52b` (whole-collection search via `/api/collection/all` + cache `arrivals/collection_cache.json`; run log; cmd_run and GUI tests). Hub `7cb4aa4` (beginner README), `f4639ca` (bump).
+  - Hub site redeployed by Marco's request: version `cb649c3c` (no file changes; rollback `cbfb7ddb`).
+  - Uncommitted on purpose: `arrivals/bpm_overrides.csv` (+1 row 38462709 A2 66 checked) and `shelf/shelf_plan.csv`: Marco's data. `HANDOFF.md`, `oneoff/` in labClaudio: not ours.
+  - Open for Marco: tap accuracy test (5 records Rekordbox knows), checks C1–C3, decisions D1–D3, new installer release v0.1.5 (Releases still at v0.1.4), F4–F8.
+  - 2026-12-19 19:05: **labClaudio v0.1.5 released** (tag at `421a4b6`): 3 zips + sha256 on the Releases page; package now includes `venvs.py` (was missing, new test guards it). Service reports 0.1.5.
+- 2026-12-19 20:30: **T1–T6 built, reviewed (workflow wf_01ee61cf-4f9: 3 builders, 2 reviewers, 1 fixer), browser-checked; NOT committed.**
+  - labClaudio uncommitted: add-to-Discogs at the end (`collect`, `/collection/add`, `/collection/outside`), BPM editor (`/bpm/tracks`), `arrivals/tempo_profile.py` (+ `/bpm/check`, `/bpm/guide`), tap-page player + tracklist + space-bar bar. pytest 163 passed / 1 skipped.
+  - Decision taken after measuring: learned tempos only STOP a fold, never start one (a learned fold changed 391 printed BPMs, e.g. Rekordbox Dub 64 -> 128). Now 9 rows differ from the old rule, all keeps.
+  - Service restarted on the new code (still reports 0.1.5). Next: code-reviewer on the last delta, commit/push, hub bump, v0.1.6 (Marco's yes).
+- 2026-12-19 overnight: **labClaudio v0.1.6 committed and pushed** (`0d3a449`, merge of worktree-labels-zero-margins with main's margins kept; worktree + branch removed). Includes 18b per-style check, items 19–23, F4 (/ping CORS), F5 (GUI installer venvs + repoint choice). pytest 199 passed / 1 skipped, node 14/14. Tracker for Marco: `TESTS-FOR-MARCO.md` (this folder). site/hub.html unchanged (no deploy needed).
