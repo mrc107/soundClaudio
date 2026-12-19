@@ -44,3 +44,10 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **The old Workers build on trackClaudio is off** (auto-build and previews). trackClaudio no longer contains the site. **Why:** two deploy sources for one worker would overwrite each other.
 - **Python environments** live in `~/Library/Application Support/labClaudio/venvs` (`venvs.py`). **Why:** iCloud offloaded and renamed them.
 - **The Discogs token** is in the macOS Keychain, not in `~/.zshrc`.
+
+## 2026-12-19 — Tap tempo and the BPM trust order (Marco: option a)
+**Decided:**
+- Tap tempo replaces mic recording as the main way to capture a BPM. The mic stays behind an "experimental" link.
+- New order of trust (`bpm_store.RANK`): checked 8 › rekordbox 7 › beatport 5 › **tap 4** = deejay 4 › **mic 3** = manual 3 › field 2 › musicbrainz 1.
+**Why:** Marco's test showed the mic off by 5–16% (123 for 117, 124 for 107). A Beatport, Rekordbox or corrected value must always beat a tap, and old mic values must be replaceable.
+**Status:** not implemented (task 6).
