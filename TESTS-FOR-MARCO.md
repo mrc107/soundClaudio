@@ -5,6 +5,13 @@ Revert point for everything done that night: `~/Backups/soundClaudio_20261219_pr
 uncommitted labClaudio work, data files, service plist, shell history backup). See "How to revert" at the bottom.
 
 ## Only you can do these
+- [ ] **Tester retry (20 Dec):** ask the tester to start again from the PUBLIC page https://github.com/mrc107/labclaudio (README there; download `Install-labClaudio-0.1.7.zip` from Releases, not the green Code button). Note where they get stuck.
+- [ ] **Tracker website still talks to the service:** open the hub page / Arrivals on the live site and check it shows "Running: labClaudio 0.1.7" and the Labels button works (service renamed to `local.soundclaudio.labclaudio`; `/ping` keeps api 1 and the alias "djadmin-labels").
+- [ ] **Licence:** `labClaudio/LICENSE` is a placeholder (personal use, non-commercial) and is now PUBLIC on mrc107/labclaudio. Choose the real licence.
+- [ ] **Apps Script origins:** your `labclaudio.toml` has `script_hosts = ["*"]` so the tracker keeps working; pin the real sandbox host later.
+- [ ] **Print-preset work:** your uncommitted printpage.py / make_labels_info89.py / test_print_presets.py changes went back to the committed version around 02:04 on 20 Dec (cause unknown). Copies: `~/Backups/soundClaudio_integrate_20261220_015840/uncommitted_print_work/`. Restore if you still want them.
+- [ ] Small: the site's Settings/Arrivals texts still say "djadmin-labels" (not deployed); doctor.py lists records_v9 as newest (text sort; the app itself uses v11).
+- [ ] **Print button test (20 Dec, after it is built):** Acrobat Reader proved unreliable (cropped picture, one blank label). Planned: a Print button on the app's Done page that sends the PDF with `lp` at the exact label size. Test one label once it exists. Backups/draft: `~/Backups/soundClaudio_20261220_acrobat/`.
 - [ ] Tap accuracy: tap 5 records Rekordbox already knows, compare (needs ears + a turntable).
 - [ ] Access login check of `/` and `/hub.html` on the live site (needs your Cloudflare Access login).
 - [ ] One real print on the DYMO (needs paper loaded) — reprint 38888133 too (its stored label still shows C1 60.1).

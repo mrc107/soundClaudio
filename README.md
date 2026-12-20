@@ -11,6 +11,9 @@ The hub for Marco's record-shop tools. It is one place that links three apps and
 
 **Most people only need to install labClaudio.** The website and the tracker are online: you just need a login.
 
+> **Just want to install labClaudio?** Go to the public page **<https://github.com/mrc107/labclaudio>** and follow its README.
+> No GitHub account, Terminal or invitation needed. This hub repo is for maintainers and Way B.
+
 ---
 
 ## Contents
@@ -80,19 +83,19 @@ You do **not** need to know these tools. Section 4 installs each one, step by st
 
 ## 3. Way A: the double-click installer (recommended, no Terminal)
 
-1. **Log in to GitHub** in your web browser (Safari, Chrome…) with the account Marco invited.
-2. **Open the labClaudio Releases page:** <https://github.com/mrc107/labClaudio/releases>.
-3. Under the newest release (marked *Latest*), open *Assets* and click **`Install-djadmin-labels-<version>.zip`** to download it.
-   * On a Mac with macOS 10.13 to 14 where this app does not start, use the "legacy" package instead: see [labClaudio/INSTALL.md](labClaudio/INSTALL.md).
-4. Open your **Downloads** folder and **double-click the zip**. A folder appears with **Install djadmin-labels** inside.
-5. **Open Install djadmin-labels.** The first time, macOS refuses, because the app is not signed with a paid Apple certificate:
-   * **macOS 10.13 to 14:** right-click (or Control-click) the app > **Open** > **Open**.
-   * **macOS 15 and later:** press *Done*, open  > **System Settings > Privacy & Security**, scroll down to *"Install djadmin-labels" was blocked* and press **Open Anyway**. Then open the app again.
-6. Your browser opens the installer page. Press **Install**. A progress bar runs through six steps (about a minute).
-7. **Your details:** press **Open Discogs**, then *Generate new token*, copy the token and paste it in the box. It is checked straight away ("Logged in as …"). Pick the label size (89 × 36 mm unless you were told otherwise). Press *Finish and start*.
-8. **All set:** press *Open djadmin-labels*. From now on it starts by itself every time you log in to your Mac. Bookmark <http://127.0.0.1:8766/>.
+**Use the public labClaudio page: <https://github.com/mrc107/labclaudio>.** It is public (no GitHub account or invitation needed)
+and its README is the full, beginner-friendly install guide, screen by screen. Short version:
 
-What it puts on your Mac: the program in a `labClaudio` folder in your home folder, a small background service that only this Mac can reach, and your Discogs token in a file only you can read. Full details: [labClaudio/INSTALL-APP.md](labClaudio/INSTALL-APP.md).
+1. Open <https://github.com/mrc107/labclaudio/releases/latest>. Do **not** use the green "Code" button: it downloads source code, not the installer.
+2. Under *Assets*, click **`Install-labClaudio-<version>.zip`** (for example `Install-labClaudio-0.1.7.zip`). You only need that one file.
+   * On a Mac with macOS 10.13 to 14 where the app does not start, use `labClaudio-legacy-<version>.zip` instead: see INSTALL.md on the public page.
+3. Open your **Downloads** folder and **double-click the zip**. An app called **Install labClaudio** appears next to it (no folder).
+4. **Open Install labClaudio.** The first time, macOS refuses, because the app is not signed with a paid Apple certificate:
+   * **macOS 10.13 to 14:** right-click (or Control-click) the app > **Open** > **Open**.
+   * **macOS 15 and later:** press *Done*, open  > **System Settings > Privacy & Security**, scroll down to *"Install labClaudio" was blocked* and press **Open Anyway**. Then open the app again.
+5. Your browser opens the installer page. Press **Install** and follow it (Discogs token, label size). At the end press *Open labClaudio* and bookmark <http://127.0.0.1:8766/>.
+
+Older installs (the app used to be called *djadmin-labels*) are moved to the new names automatically, with a backup.
 
 > The installer on the Releases page is rebuilt when a new version is released, so it can be a few days behind the code. Way B always has the newest code.
 
@@ -211,7 +214,7 @@ If the preview looks right, run it for real, and also install the background ser
 ./setup.sh --apply --service
 ```
 
-* `--apply` really does the work: creates the two Python environments (in `~/Library/Application Support/labClaudio/venvs`), builds the label image in Docker, and copies the settings file `djadmin.toml`.
+* `--apply` really does the work: creates the two Python environments (in `~/Library/Application Support/soundClaudio/labClaudio/venvs`), builds the label image in Docker, and copies the settings file `labclaudio.toml`.
 * `--service` also installs the background service (a "LaunchAgent") that starts labClaudio every time you log in.
 * It is **safe to run again**: finished steps are recognised and skipped.
 
@@ -232,23 +235,23 @@ python3 installer/setup_wizard.py
 
 * `python3` is the Python that came with the Command Line Tools (step 4.1); `installer/setup_wizard.py` is the guided installer.
 * It opens <https://www.discogs.com/settings/developers>: press **Generate new token**, copy it, and paste it into Terminal when asked. **Nothing appears while you paste**: that is normal, press Return.
-* It checks the token with Discogs straight away ("Logged in as …"), saves it in `~/.config/djadmin-labels/discogs.yaml` (a file only you can read), and writes your Discogs user name into the settings file `djadmin.toml`.
+* It checks the token with Discogs straight away ("Logged in as …"), saves it in `~/.config/soundClaudio/labClaudio/discogs.yaml` (a file only you can read), and writes your Discogs user name into the settings file `labclaudio.toml`.
 * It warns you if your collection has no **BPM** field (section 1).
 * It asks the label size: choose **89x36** unless you were told otherwise.
 
 Every other setting is optional. To see or change them, open the settings file in TextEdit:
 
 ```sh
-open -e djadmin.toml
+open -e labclaudio.toml
 ```
 
-(`open -e` opens a file in TextEdit. `djadmin.example.toml` explains each setting.) After changing settings, restart the service:
+(`open -e` opens a file in TextEdit. `labclaudio.example.toml` explains each setting.) After changing settings, restart the service:
 
 ```sh
-launchctl kickstart -k gui/$(id -u)/local.djadmin.labels
+launchctl kickstart -k gui/$(id -u)/local.soundclaudio.labclaudio
 ```
 
-* `launchctl` controls background services; `kickstart -k` restarts one (`-k` stops it first if it is running); `gui/$(id -u)/local.djadmin.labels` is the labClaudio service in your login session.
+* `launchctl` controls background services; `kickstart -k` restarts one (`-k` stops it first if it is running); `gui/$(id -u)/local.soundclaudio.labclaudio` is the labClaudio service in your login session.
 
 ---
 
@@ -283,12 +286,12 @@ cd ~/soundClaudio && git pull --recurse-submodules && cd labClaudio && ./setup.s
 1. Stop and remove the background service:
 
 ```sh
-launchctl bootout gui/$(id -u)/local.djadmin.labels; mv ~/Library/LaunchAgents/local.djadmin.labels.plist ~/.Trash/
+launchctl bootout gui/$(id -u)/local.soundclaudio.labclaudio; mv ~/Library/LaunchAgents/local.soundclaudio.labclaudio.plist ~/.Trash/
 ```
 
    * `launchctl bootout` stops the service now; `mv … ~/.Trash/` moves its settings file to the Trash (you can still put it back).
 2. In Finder, move the folder (`labClaudio` for Way A, `soundClaudio` for Way B) to the Trash. **Your records files and shelf plan are inside**: copy them somewhere first if you want to keep them.
-3. Optional (Way B): `~/Library/Application Support/labClaudio` holds the Python environments; move it to the Trash too.
+3. Optional (Way B): `~/Library/Application Support/soundClaudio/labClaudio` holds the Python environments; move it to the Trash too.
 
 ---
 
@@ -299,9 +302,9 @@ launchctl bootout gui/$(id -u)/local.djadmin.labels; mv ~/Library/LaunchAgents/l
 | `zsh: command not found: brew` | Homebrew is installed but Terminal cannot find it (Apple Silicon) | Run the *Next steps* commands Homebrew printed at the end of step 4.2, then open a new Terminal window |
 | `xcrun: error: invalid active developer path` | The Command Line Tools are missing (often after a macOS update) | Run `xcode-select --install` again |
 | `Repository not found` or `404` | Your GitHub account has no access yet, or you are logged in with another account | Accept Marco's invitation e-mail; check with `gh auth status` |
-| *"cannot be opened because it is from an unidentified developer"* | macOS blocks unsigned apps the first time | See step 3.5 (right-click > Open, or Open Anyway) |
+| *"cannot be opened because it is from an unidentified developer"* | macOS blocks unsigned apps the first time | See step 3.4 (right-click > Open, or Open Anyway) |
 | `Cannot connect to the Docker daemon` / "Docker is not running" | Colima is stopped (for example after a restart) | `colima start` |
-| <http://127.0.0.1:8766/> does not load | The service is not running | `launchctl kickstart -k gui/$(id -u)/local.djadmin.labels`, then `./doctor.py` for details |
+| <http://127.0.0.1:8766/> does not load | The service is not running | `launchctl kickstart -k gui/$(id -u)/local.soundclaudio.labclaudio`, then `./doctor.py` for details |
 | "Not found on Discogs" for a release | Wrong number, or Discogs did not answer | Check the number in the release link; try again in a minute |
 | "Resource temporarily unavailable" (Errno 11) | The folder is in iCloud and macOS offloaded files | Keep the install in your home folder, not Desktop or Documents with iCloud sync |
 

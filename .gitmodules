@@ -3,7 +3,7 @@
 	url = https://github.com/mrc107/trackClaudio.git
 [submodule "labClaudio"]
 	path = labClaudio
-	url = https://github.com/mrc107/labClaudio.git
+	url = https://github.com/mrc107/labClaudio-dev.git
 [submodule "crateClaudio"]
 	path = crateClaudio
 	url = https://github.com/mrc107/crateClaudio.git
