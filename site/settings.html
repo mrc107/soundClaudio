@@ -49,6 +49,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="hint">Your Discogs user name: "Add to Discogs" on the Arrivals page writes to this collection. The Discogs token is set in the Google Sheet, menu Arrivals → Set Discogs token.</p>
 <input id="duser" aria-label="Discogs user" style="max-width:260px">
 
+<h2>History</h2>
+<p class="hint" id="histInfo">Inbox history loaded back to …</p>
+<div class="row" style="margin-top:8px"><button type="button" id="histBtn" disabled>Load one more month</button><span class="msg" id="histMsg" role="status" aria-live="polite"></span></div>
+
 <h2>Labels app <span class="hint">(this computer only)</span></h2>
 <p class="hint">Address of the labClaudio app on the computer where you open this site. It is remembered in this browser only. Empty = no Labels button.</p>
 <input id="lurl" aria-label="Labels app address" style="max-width:360px" placeholder="http://127.0.0.1:8766">
@@ -101,6 +105,27 @@ $("save").onclick = async () => {
   } catch (e) { say(e.message, "bad"); }
   $("save").disabled = false;
 };
+const histSay = (t, kind) => { $("histMsg").textContent = t; $("histMsg").className = "msg" + (kind ? " " + kind : ""); };
+function histPaint(st) {
+  $("histInfo").textContent = "Inbox history loaded back to " + (st.loadedBack || "(not started)");
+  $("histBtn").textContent = st.job ? "Continue loading " + st.job.from + " – " + st.job.to : "Load one more month";
+}
+$("histBtn").onclick = async () => {
+  $("histBtn").disabled = true; histSay("Working…");
+  try {
+    for (;;) {
+      const r = await gs("api_backfillStep");
+      if (r.state) histPaint(r.state);
+      histSay(r.message || "", r.finished ? "good" : "");
+      if (r.finished) break;
+    }
+  } catch (e) { histSay(e.message, "bad"); }
+  $("histBtn").disabled = false;
+};
+(async () => {
+  try { const st = await gs("api_backfillState"); histPaint(st); if (st.last && st.last.message) histSay("Last run: " + st.last.message); } catch (e) { $("histInfo").textContent = "History: " + e.message; }
+  $("histBtn").disabled = false;
+})();
 (async () => {
   const stored = localStorage.getItem(LS);
   $("lurl").value = stored === null ? String((window.DJADMIN && window.DJADMIN.LABELS_URL) || "") : stored;

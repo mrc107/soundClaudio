@@ -25,6 +25,9 @@ h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.01em}
 input[type=search]{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:16px;width:min(320px,100%)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:99px;padding:6px 12px;font:600 13px 'Archivo Narrow','Arial Narrow',sans-serif;cursor:pointer}
+.tfilter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 6px;color:var(--mute);font-size:13px}
+.tfilter select,.tfilter input{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:14px;width:auto}
+.tfilter[hidden],.tfilter [hidden]{display:none}.tfilter input[type=number]{width:5em}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{padding:0 max(3vw,12px);display:grid;gap:8px}
 .card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
@@ -95,6 +98,10 @@ a.t{color:var(--ink);text-decoration:none;display:block}a.t:hover{text-decoratio
     <input type="search" id="q" placeholder="Search artist, label, catno" aria-label="Search">
   </div>
   <div class="chips" id="chips" role="toolbar" aria-label="Filters"></div>
+  <div class="tfilter" id="tfilter"><label for="tPreset">Time</label>
+    <select id="tPreset" aria-label="Time range"><option value="week">Last week</option><option value="month">Last month</option><option value="3months">Last 3 months</option><option value="6months">Last 6 months</option><option value="year">Last year</option><option value="all">All</option><option value="custom">Custom</option></select>
+    <span id="tCustom" hidden>from <input type="number" id="tFromN" min="0" max="1200" step="1" aria-label="From, amount ago"> <select id="tFromU" aria-label="From, unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option></select>
+      to <input type="number" id="tToN" min="0" max="1200" step="1" aria-label="To, amount ago"> <select id="tToU" aria-label="To, unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option></select> ago</span></div>
 </header>
 <main id="list"><p class="empty">Loading the crate…</p></main>
 <div class="keys"><button class="mini" id="shortcuts" aria-pressed="true" title="One-key shortcuts (J, K, O, W, S, U, Space, arrows…). Enter on a card always opens it.">Shortcuts on</button><span class="klist">J/K card · Enter open · Space play · ←/→ ±5s · ↑/↓ track · +/− pitch 0.1% · 0 reset · O order (asks again when sending directly) · W wishlist · S skip · U undo</span></div>
@@ -127,6 +134,7 @@ a.t{color:var(--ink);text-decoration:none;display:block}a.t:hover{text-decoratio
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="inbox-keys.js"></script>
+<script src="time-filter.js"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function () {
@@ -154,6 +162,21 @@ let cards = [], view = [], sel = -1, filter = 'open', q = '', sources = {}, queu
 let mode = 'inbox', tracker = null, tfilter = 'ordered';
 const money = (p, c) => p ? (({ EUR: '€', GBP: '£', USD: '$' })[c] || (c ? c + ' ' : '€')) + String(p).replace(/\.(\d)$/, '.$10') : '';
 try { filter = localStorage.getItem('us_filter') || 'open'; } catch (e) {}
+let tspec = { preset: 'all' }, trange = { from: null, to: null };
+try { tspec = TimeFilter.fromStorage(localStorage.getItem('us_time')); } catch (e) {}
+function tcards() { return cards.filter(c => TimeFilter.inRange(c.received, trange)); }
+function setTime() { trange = TimeFilter.timeRange(tspec, new Date()); }
+function paintTime() {
+  $('tPreset').value = tspec.preset; $('tCustom').hidden = tspec.preset !== 'custom';
+  const f = tspec.from || { n: '', unit: 'months' }, t = tspec.to || { n: '', unit: 'months' };
+  $('tFromN').value = f.n; $('tFromU').value = f.unit; $('tToN').value = t.n; $('tToU').value = t.unit;
+}
+function readTime() {
+  tspec = { preset: $('tPreset').value, from: { n: $('tFromN').value, unit: $('tFromU').value }, to: { n: $('tToN').value, unit: $('tToU').value } };
+  try { localStorage.setItem('us_time', TimeFilter.toStorage(tspec)); } catch (e) {}
+  setTime(); $('tCustom').hidden = tspec.preset !== 'custom'; sel = -1; chips(); render();
+}
+setTime();
 const K = window.InboxKeys;
 let shortcutsOn = true;
 try { shortcutsOn = K.shortcutsFromStorage(localStorage.getItem('us_shortcuts')); } catch (e) {}
@@ -164,13 +187,13 @@ function load() {
 }
 
 function chips() {
-  const open = cards.filter(c => c.status === 'open');
+  const all = tcards(), open = all.filter(c => c.status === 'open');
   const genres = {};
   open.forEach(c => String(c.genres || '').split(' / ').filter(Boolean).forEach(g => genres[g] = (genres[g] || 0) + 1));
   const defs = [['open', '🎧 To listen', open.length], ['personal', '⭐ Tip', open.filter(c => c.personal).length],
-    ['bin', '🗑 Bin', cards.filter(c => c.status === 'skipped').length], ['deejay', '🏷 deejay.de', open.filter(c => c.hasDeejay).length]]
+    ['bin', '🗑 Bin', all.filter(c => c.status === 'skipped').length], ['deejay', '🏷 deejay.de', open.filter(c => c.hasDeejay).length]]
     .concat(Object.keys(genres).sort((a, b) => genres[b] - genres[a]).map(g => ['g:' + g, g, genres[g]]))
-    .concat([['wishlist', '💛 Wishlist', cards.filter(c => c.status === 'wishlist').length], ['done', '✅ Done', cards.filter(c => c.status === 'ordered').length]]);
+    .concat([['wishlist', '💛 Wishlist', all.filter(c => c.status === 'wishlist').length], ['done', '✅ Done', all.filter(c => c.status === 'ordered').length]]);
   $('chips').innerHTML = defs.map(([k, l, n]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === filter}">${esc(l)} ${n}</button>`).join('');
 }
 
@@ -187,7 +210,7 @@ function match(c) {
 
 function render() {
   const qq = q.toLowerCase();
-  view = cards.filter(match).filter(c => !qq || [c.title, c.context, c.catno, c.genres, c.host].join(' ').toLowerCase().includes(qq))
+  view = tcards().filter(match).filter(c => !qq || [c.title, c.context, c.catno, c.genres, c.host].join(' ').toLowerCase().includes(qq))
     .sort((a, b) => (b.priority - a.priority) || (b.personal - a.personal) || String(b.received).localeCompare(String(a.received)));
   $('count').textContent = cards.filter(c => c.status === 'open').length + ' to listen · ' + cards.filter(c => c.status === 'wishlist').length + ' in wishlist';
   if (!view.length) { $('list').innerHTML = '<p class="empty">Nothing here. Sync runs every 30 minutes.</p>'; sel = -1; return; }
@@ -362,7 +385,7 @@ const TICON = { ordered: '🚚', arrived: '📬', paid: '💶', collected: '💿
 const TLABEL = { ordered: 'Incoming', arrived: 'Arrived', paid: 'Paid', collected: 'In collection', wishlist: 'Wishlist' };
 function setMode(m) {
   mode = m; $('vInbox').setAttribute('aria-pressed', m === 'inbox'); $('vTracker').setAttribute('aria-pressed', m === 'tracker');
-  document.querySelector('.keys').style.display = m === 'inbox' ? '' : 'none';
+  document.querySelector('.keys').style.display = m === 'inbox' ? '' : 'none'; $('tfilter').hidden = m !== 'inbox';
   if (m === 'inbox') { chips(); render(); return; }
   if (!tracker) { $('list').innerHTML = '<p class="empty">Loading the tracker…</p>'; gs('api_tracker').then(d => { tracker = d; renderTracker(); }).catch(e => { $('list').innerHTML = '<p class="empty">Error: ' + esc(e.message) + '</p>'; }); }
   else renderTracker();
@@ -414,6 +437,8 @@ $('vTracker').onclick = () => setMode('tracker');
 
 /* events */
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tfilter = b.dataset.t; renderTracker(); });
+['tPreset', 'tFromN', 'tFromU', 'tToN', 'tToU'].forEach(id => $(id).addEventListener('change', readTime));
+paintTime();
 $('chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; try { localStorage.setItem('us_filter', filter); } catch (x) {} sel = -1; chips(); render(); };
 $('q').oninput = e => { q = e.target.value; sel = -1; mode === 'inbox' ? render() : renderTracker(); };
 $('list').onclick = e => {
