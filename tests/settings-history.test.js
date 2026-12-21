@@ -24,3 +24,7 @@ test('settings history: preview step, confirm/cancel buttons, loop guard', () =>
   assert.match(html, /n > 200/);
   assert.match(html, /two identical answers/);
 });
+
+test('after a "Continue loading" run finishes, the state is refreshed so the next press previews again', () => {
+  assert.match(html, /else if \(histJob\) \{[^}]*await histRun\(\); await histRefresh\(\);/);
+});

@@ -136,7 +136,7 @@ $("histBtn").onclick = async () => {
       const p = await gs("api_backfillPreview");
       histSay("Next month: " + p.from + " – " + p.to + ": about " + p.newCards + " new cards (" + p.alreadyOrdered + " already ordered), " + p.ordersToLog + " orders to log, " + p.ordersUpdates + " order rows updated" + (p.capped ? " (at least, first pages only)" : ""));
       histPending = true; $("histConfirm").hidden = false; $("histCancel").hidden = false;
-    } else if (histJob) { histSay("Working…"); await histRun(); }
+    } else if (histJob) { histSay("Working…"); await histRun(); await histRefresh(); }   // job done: the next press previews again
   } catch (e) { histSay(e.message, "bad"); await histRefresh(); }
   histBusy = false; $("histBtn").disabled = histPending;
 };
