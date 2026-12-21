@@ -90,3 +90,11 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **Migration is automatic** (setup.sh, GUI installer, legacy wizard via `migrate.py`): timestamped backups, old plist unloaded and archived, new one loaded. The code still READS the old paths as a fallback.
 **Why:** a tester following the README could not install: dozens of near-identical files, instructions pointing to a non-existent `djadmin-labels.***` file, and an obsolete name. A public repo with only the current installer and a beginner README fixes that, and keeps collection data, token, e-mail and personal URLs out of public view (the leak scan enforces it on the export and on every release zip).
 **Revert point:** `~/Backups/soundClaudio_20261220_prerename` (bundles of all 4 repos + HEADs, data, old config + plist).
+
+## 2026-12-21 — Standalone Mac app first, then leave Google
+**Decided (Marco):**
+1. **labClaudio becomes a standalone macOS app first** (its own window, Dock icon, bundled Python; recommended approach: pywebview/WKWebView around the existing local server). The Google move comes after.
+2. **Later, move trackClaudio off Google into the app:** SQLite instead of the Sheet, the app's own background job instead of Apps Script, Gmail over **IMAP with an app password** (Keychain) instead of GmailApp, drafts over IMAP. Run old and new side by side 2–3 weeks before switching Apps Script off; the Sheet stays as a read-only archive.
+3. **The Inbox must stay usable from the phone.** So the Google move keeps (or adds) a small web/sync piece; a Mac-only design is rejected.
+**Why:** one app on the Mac, no Google quotas or Apps Script limits; IMAP works with any mail provider and avoids Google's verification for restricted Gmail access if the app is ever sold (inferred, to check). Phone use is a must for Marco.
+**Open:** who the app is for (just Marco vs tester/customers: decides the $99 Apple signing account); whether the server keeps running when the window is closed.
