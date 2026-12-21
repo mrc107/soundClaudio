@@ -101,3 +101,8 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - `site/index.html` + new `site/inbox-keys.js` (pure key/contrast helpers): trackClaudio issues #18 and #19 addressed (keys left to buttons and sliders, shortcuts on/off saved as `us_shortcuts`, "O" asks again when sending directly, focusable track rows, iframe title, `aria-expanded`, Undo #a83a00 5.4:1, dimmed cards 6.9:1, focus ring, full titles, Undo button in the deck, deck-height padding). Tests: `tests/inbox.test.js`.
   - `LICENSE` (MIT, mrc107) at the hub root. `PLAN-autonomous.md` moved to `docs/archive/` (carried out).
   - Not done: deploy (needs Marco's yes), real-browser check with a screen reader, issues #18/#19 still open on GitHub.
+- 2026-12-21 13:30: **labClaudio v0.1.9 released** (public `7d1a1eb`, dev `8e7e650`): setup errors (no Discogs token/username) now reach the page as JSON instead of "Failed to fetch"; BPM editor works before the first run. Service reports 0.1.9.
+  - trackClaudio `e1ca4ac` on master: `orders.js` logs "ordino" mails into Releases. **Marco still has to run `deploy-tracker`.**
+  - Cloud task "Ultrasuoni tracker daily sync" enabled (21:00 Europe/Rome); test run OK (1 promo, 1 list, headers intact).
+  - Releases columns V/X/Z formatted as dates (yyyy-mm-dd) after the run flagged serial numbers like 46367.
+  - Mac app spike in `~/coding/spike-labclaudio-app/SPIKE-NOTES.md` (outside repos).
