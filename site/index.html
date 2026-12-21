@@ -328,7 +328,7 @@ function act(i, a) {
     if (r.archived.length) parts.push('archived: ' + r.archived.join(', '));
     if (r.unarchived && r.unarchived.length) parts.push('moved back to inbox: ' + r.unarchived.join(', '));
     toast(parts.join(' · '), a !== 'reopen');
-  }).catch(e => { if (shopTab) shopTab.close(); c.status = prev; c.webOrder = prevWeb; render(); chips(); toast('Error: ' + e.message, false); });
+  }).catch(e => { if (shopTab) shopTab.close(); c.status = prev; c.webOrder = prevWeb; if (lastAct && lastAct.id === c.id) { lastAct = null; paintUndo(); } render(); chips(); toast('Error: ' + e.message, false); });
 }
 function undo() {
   if (!lastAct) return;
