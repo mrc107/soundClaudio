@@ -106,3 +106,4 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - Cloud task "Ultrasuoni tracker daily sync" enabled (21:00 Europe/Rome); test run OK (1 promo, 1 list, headers intact).
   - Releases columns V/X/Z formatted as dates (yyyy-mm-dd) after the run flagged serial numbers like 46367.
   - Mac app spike in `~/coding/spike-labclaudio-app/SPIKE-NOTES.md` (outside repos).
+- 2026-12-21 afternoon: labClaudio-dev main `50c300e`: data folder (LABCLAUDIO_DATA / [paths] data), Rekordbox read in a child process + faulthandler, `installer/make_hotfix.py` (one-file tester fix; `dist/labClaudio-fix-0.1.10-pre.command` sent to the tester), Mac app step 3 `macapp/main.py` (attach/own/refuse, one copy, stops with the app). Spike: mic works in a real .app window (granted). Not released: v0.1.10 waits for the tester's report.
