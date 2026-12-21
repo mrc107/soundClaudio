@@ -14,3 +14,13 @@ test('settings has a History section with an aria-live status and the step loop'
   assert.match(html, /Load one more month/);
   assert.match(html, /Continue loading/);
 });
+
+test('settings history: preview step, confirm/cancel buttons, loop guard', () => {
+  assert.match(html, /api_backfillPreview/);
+  assert.match(html, /id="histConfirm"[^>]*>Confirm: load it</);
+  assert.match(html, /id="histCancel"/);
+  assert.match(html, /Next month: /);
+  assert.match(html, /\(at least, first pages only\)/);
+  assert.match(html, /n > 200/);
+  assert.match(html, /two identical answers/);
+});

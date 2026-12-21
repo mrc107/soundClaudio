@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <h2>History</h2>
 <p class="hint" id="histInfo">Inbox history loaded back to …</p>
-<div class="row" style="margin-top:8px"><button type="button" id="histBtn" disabled>Load one more month</button><span class="msg" id="histMsg" role="status" aria-live="polite"></span></div>
+<div class="row" style="margin-top:8px"><button type="button" id="histBtn" disabled>Load one more month</button><button type="button" id="histConfirm" hidden>Confirm: load it</button><button type="button" id="histCancel" hidden>Cancel</button><span class="msg" id="histMsg" role="status" aria-live="polite"></span></div>
 
 <h2>Labels app <span class="hint">(this computer only)</span></h2>
 <p class="hint">Address of the labClaudio app on the computer where you open this site. It is remembered in this browser only. Empty = no Labels button.</p>
@@ -110,20 +110,45 @@ function histPaint(st) {
   $("histInfo").textContent = "Inbox history loaded back to " + (st.loadedBack || "(not started)");
   $("histBtn").textContent = st.job ? "Continue loading " + st.job.from + " – " + st.job.to : "Load one more month";
 }
+let histJob = null, histPending = false, histBusy = false;
+async function histRefresh() { try { const st = await gs("api_backfillState"); histPaint(st); histJob = st.job || null; } catch (e) {} }
+async function histRun() {
+  let prev = null;
+  for (let n = 1; ; n++) {
+    if (n > 200) throw new Error("Stopped after 200 calls; press the button to continue.");
+    const r = await gs("api_backfillStep");
+    if (r.state) histPaint(r.state);
+    histSay(r.message || "", r.finished ? "good" : "");
+    if (r.finished) return;
+    const cur = JSON.stringify(r.state || null);
+    if (cur === prev) throw new Error("Stopped: two identical answers in a row, loading is not advancing.");
+    prev = cur;
+  }
+}
+function histCancel() { histPending = false; $("histBtn").disabled = false; $("histConfirm").hidden = true; $("histCancel").hidden = true; histRefresh(); histSay(""); }
+$("histCancel").onclick = histCancel;
 $("histBtn").onclick = async () => {
-  $("histBtn").disabled = true; histSay("Working…");
+  if (histBusy) return;
+  histBusy = true; $("histBtn").disabled = true;
   try {
-    for (;;) {
-      const r = await gs("api_backfillStep");
-      if (r.state) histPaint(r.state);
-      histSay(r.message || "", r.finished ? "good" : "");
-      if (r.finished) break;
-    }
-  } catch (e) { histSay(e.message, "bad"); }
-  $("histBtn").disabled = false;
+    if (!histJob && !histPending) {
+      histSay("Checking next month…");
+      const p = await gs("api_backfillPreview");
+      histSay("Next month: " + p.from + " – " + p.to + ": about " + p.newCards + " new cards (" + p.alreadyOrdered + " already ordered), " + p.ordersToLog + " orders to log, " + p.ordersUpdates + " order rows updated" + (p.capped ? " (at least, first pages only)" : ""));
+      histPending = true; $("histConfirm").hidden = false; $("histCancel").hidden = false;
+    } else if (histJob) { histSay("Working…"); await histRun(); }
+  } catch (e) { histSay(e.message, "bad"); await histRefresh(); }
+  histBusy = false; $("histBtn").disabled = histPending;
+};
+$("histConfirm").onclick = async () => {
+  if (histBusy) return;
+  histBusy = true; $("histBtn").disabled = true; $("histConfirm").hidden = true; $("histCancel").hidden = true; histPending = false;
+  try { histSay("Working…"); await histRun(); } catch (e) { histSay(e.message, "bad"); }
+  await histRefresh();
+  histBusy = false; $("histBtn").disabled = false;
 };
 (async () => {
-  try { const st = await gs("api_backfillState"); histPaint(st); if (st.last && st.last.message) histSay("Last run: " + st.last.message); } catch (e) { $("histInfo").textContent = "History: " + e.message; }
+  try { const st = await gs("api_backfillState"); histPaint(st); histJob = st.job || null; if (st.last && st.last.message) histSay("Last run: " + st.last.message); } catch (e) { $("histInfo").textContent = "History: " + e.message; }
   $("histBtn").disabled = false;
 })();
 (async () => {

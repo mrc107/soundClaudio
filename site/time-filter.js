@@ -51,11 +51,11 @@
     return true;
   }
 
-  // Stored choice (localStorage us_time) <-> spec. Bad data -> All.
+  // Stored choice (localStorage us_time) <-> spec. Bad data or an unknown preset -> All.
   function fromStorage(s) {
     try {
       const o = JSON.parse(s);
-      if (o && typeof o.preset === 'string') return o;
+      if (o && typeof o.preset === 'string' && (PRESETS[o.preset] || o.preset === 'all' || o.preset === 'custom')) return o;
     } catch (e) {}
     return { preset: 'all' };
   }

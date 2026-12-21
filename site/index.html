@@ -164,7 +164,7 @@ const money = (p, c) => p ? (({ EUR: '€', GBP: '£', USD: '$' })[c] || (c ? c 
 try { filter = localStorage.getItem('us_filter') || 'open'; } catch (e) {}
 let tspec = { preset: 'all' }, trange = { from: null, to: null };
 try { tspec = TimeFilter.fromStorage(localStorage.getItem('us_time')); } catch (e) {}
-function tcards() { return cards.filter(c => TimeFilter.inRange(c.received, trange)); }
+function tcards() { setTime(); return cards.filter(c => TimeFilter.inRange(c.received, trange)); }
 function setTime() { trange = TimeFilter.timeRange(tspec, new Date()); }
 function paintTime() {
   $('tPreset').value = tspec.preset; $('tCustom').hidden = tspec.preset !== 'custom';
@@ -212,8 +212,9 @@ function render() {
   const qq = q.toLowerCase();
   view = tcards().filter(match).filter(c => !qq || [c.title, c.context, c.catno, c.genres, c.host].join(' ').toLowerCase().includes(qq))
     .sort((a, b) => (b.priority - a.priority) || (b.personal - a.personal) || String(b.received).localeCompare(String(a.received)));
-  $('count').textContent = cards.filter(c => c.status === 'open').length + ' to listen · ' + cards.filter(c => c.status === 'wishlist').length + ' in wishlist';
-  if (!view.length) { $('list').innerHTML = '<p class="empty">Nothing here. Sync runs every 30 minutes.</p>'; sel = -1; return; }
+  const inTime = tcards();
+  $('count').textContent = inTime.filter(c => c.status === 'open').length + ' to listen · ' + inTime.filter(c => c.status === 'wishlist').length + ' in wishlist';
+  if (!view.length) { $('list').innerHTML = '<p class="empty">' + (!inTime.length && cards.length ? 'Nothing in this time range — choose a wider range' : 'Nothing here. Sync runs every 30 minutes.') + '</p>'; sel = -1; return; }
   $('list').innerHTML = view.map((c, i) => {
     const d = c.received ? new Date(c.received).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     const img = safeUrl(c.image);

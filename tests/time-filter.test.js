@@ -93,3 +93,9 @@ test('index.html wires the time filter (inbox only, labelled controls)', () => {
   assert.match(html, /id="tPreset"/);
   assert.match(html, /aria-label="Time range"/);
 });
+
+test('fromStorage: unknown preset falls back to all, known ones pass', () => {
+  assert.deepEqual(T.fromStorage('{"preset":"decade"}'), { preset: 'all' });
+  assert.deepEqual(T.fromStorage('{"preset":"week"}'), { preset: 'week' });
+  assert.deepEqual(T.fromStorage('{"preset":"custom"}'), { preset: 'custom' });
+});

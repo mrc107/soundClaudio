@@ -97,3 +97,10 @@ test('markup: focus ring, focusable tracks, iframe title, aria-expanded, full ti
   assert.match(html, /bottom:calc\(var\(--deck-h\) \+ 12px\)/);
   assert.match(html, /<script src="inbox-keys\.js"><\/script>/);
 });
+
+test('inbox: time range recomputed at each render, time-filter empty message, count follows filter', () => {
+  const h = require('node:fs').readFileSync(require('node:path').join(__dirname, '../site/index.html'), 'utf8');
+  assert.match(h, /function tcards\(\) \{ setTime\(\);/);
+  assert.match(h, /Nothing in this time range — choose a wider range/);
+  assert.match(h, /inTime\.filter\(c => c\.status === 'open'\)/);
+});
