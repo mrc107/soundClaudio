@@ -1,0 +1,99 @@
+// Inbox page (site/index.html) accessibility: key handling, the shortcuts setting, the "O" safety, contrast, and markup checks.
+// Issues: mrc107/trackClaudio#18 and #19.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const K = require('../site/inbox-keys.js');
+
+const html = fs.readFileSync(path.join(__dirname, '../site/index.html'), 'utf8');
+const ev = (key, target = {}, extra = {}) => K.keyAction({ key, target, mode: 'inbox', shortcutsOn: true, ...extra });
+const BUTTON = { tag: 'BUTTON' }, LINK = { tag: 'A' }, SLIDER = { tag: 'INPUT', type: 'range' }, SEARCH = { tag: 'INPUT', type: 'search' };
+const CARD = { tag: 'ARTICLE', isCard: true }, TRACK = { tag: 'DIV', isTrack: true }, PAGE = { tag: 'BODY' };
+
+test('Enter and Space on buttons, links and track rows are left to the browser', () => {
+  for (const t of [BUTTON, LINK, TRACK, { tag: 'INPUT', type: 'checkbox' }, { tag: 'SUMMARY' }]) {
+    assert.equal(ev('Enter', t), null, 'Enter on ' + t.tag);
+    assert.equal(ev(' ', t), null, 'Space on ' + t.tag);
+  }
+});
+
+test('a focused slider keeps its arrows, Home/End/PageUp/PageDown, Enter and Space', () => {
+  for (const k of [...K.SLIDER_KEYS, 'Enter', ' ']) assert.equal(ev(k, SLIDER), null, k);
+  assert.equal(ev('j', SLIDER), 'next-card', 'letters still work from a slider');
+});
+
+test('typing in the search box or any text field is never a shortcut', () => {
+  for (const t of [SEARCH, { tag: 'INPUT', type: 'text' }, { tag: 'INPUT' }, { tag: 'TEXTAREA' }, { tag: 'DIV', editable: true }])
+    for (const k of ['o', 'Enter', ' ', 'ArrowLeft']) assert.equal(ev(k, t), null, k + ' in ' + t.tag);
+});
+
+test('page and card shortcuts map as before', () => {
+  assert.equal(ev('Enter', CARD), 'open');
+  assert.equal(ev('Enter', PAGE), 'open');
+  assert.equal(ev(' ', PAGE), 'play');
+  assert.equal(ev(' ', CARD), 'play');
+  assert.equal(ev('ArrowLeft', PAGE), 'seek-back');
+  assert.equal(ev('ArrowDown', BUTTON), 'next-track', 'arrows on a button are not native, shortcut kept');
+  assert.equal(ev('O', PAGE), 'order');
+  assert.equal(ev('x', PAGE), 'skip');
+  assert.equal(ev('=', PAGE), 'pitch-up');
+  assert.equal(ev('q', PAGE), null);
+});
+
+test('shortcuts off: only Enter-to-open stays, every one-key shortcut is off', () => {
+  const off = { shortcutsOn: false };
+  for (const k of ['j', 'k', 'o', 'w', 's', 'x', 'u', ' ', 'ArrowLeft', 'ArrowUp', '+', '-', '0'])
+    assert.equal(ev(k, PAGE, off), null, k);
+  assert.equal(ev('Enter', CARD, off), 'open');
+});
+
+test('modifiers and other views are ignored', () => {
+  assert.equal(ev('o', PAGE, { meta: true }), null);
+  assert.equal(ev('o', PAGE, { ctrl: true }), null);
+  assert.equal(ev('o', PAGE, { alt: true }), null);
+  assert.equal(ev('o', PAGE, { mode: 'tracker' }), null);
+});
+
+test('shortcuts setting round-trips through localStorage; default is on', () => {
+  assert.equal(K.shortcutsFromStorage(null), true);
+  assert.equal(K.shortcutsFromStorage(K.shortcutsToStorage(false)), false);
+  assert.equal(K.shortcutsFromStorage(K.shortcutsToStorage(true)), true);
+});
+
+test('"O" with Send directly on asks again for email orders; drafts and web shops do not', () => {
+  assert.equal(K.orderNeedsConfirm(true, 'email'), true);
+  assert.equal(K.orderNeedsConfirm(true, undefined), true);
+  assert.equal(K.orderNeedsConfirm(true, 'web'), false);
+  assert.equal(K.orderNeedsConfirm(false, 'email'), false);
+  assert.match(html, /K\.orderNeedsConfirm\(sendOrders, c\.orderVia\) && !confirmBox\(/, 'the keyboard order path uses the guard');
+});
+
+test('contrast: Undo link and dimmed cards reach 4.5:1', () => {
+  assert.ok(Math.abs(K.contrast('#000000', '#ffffff') - 21) < 1e-9);
+  assert.ok(K.contrast('#ff6a1a', '#f1ebe2') < 2.5, 'the old Undo colour really failed');
+  const undo = html.match(/--acc-on-ink:(#[0-9a-f]{6})/)[1], ink = html.match(/--ink:(#[0-9a-f]{6})/)[1];
+  assert.ok(K.contrast(undo, ink) >= 4.5, 'Undo ' + K.contrast(undo, ink).toFixed(2));
+  const bg = html.match(/--bg:(#[0-9a-f]{6})/)[1], mute = html.match(/--mute:(#[0-9a-f]{6})/)[1];
+  assert.ok(K.contrast(mute, bg) >= 4.5, 'dimmed card text ' + K.contrast(mute, bg).toFixed(2));
+  assert.doesNotMatch(html, /\.card\.done\{opacity/, 'dimmed cards no longer fade their text with opacity');
+});
+
+test('markup: focus ring, focusable tracks, iframe title, aria-expanded, full titles, undo, toggle, lang, deck padding', () => {
+  assert.match(html, /:focus-visible\{outline:2px solid/);
+  assert.doesNotMatch(html, /\.card\{[^}]*outline:none/);
+  assert.match(html, /class="trk" data-t="\$\{j\}" tabindex="0" role="button"/);
+  assert.match(html, /<iframe title="/);
+  assert.match(html, /aria-expanded="false" aria-controls="d\$\{i\}"/);
+  assert.match(html, /setAttribute\('aria-expanded', 'true'\)/);
+  assert.match(html, /title="\$\{esc\(c\.title\)\} \(open/);
+  assert.match(html, /id="undoLast" hidden/);
+  assert.match(html, /id="shortcuts" aria-pressed="true"/);
+  assert.match(html, /localStorage\.setItem\('us_shortcuts'/);
+  assert.match(html, /<html lang="en">/);
+  assert.doesNotMatch(html, /Cerco le preview/);
+  assert.doesNotMatch(html, /<span class="mini" aria-pressed/, 'a lone source label is not a toggle');
+  assert.match(html, /padding-bottom:calc\(var\(--deck-h\)/);
+  assert.match(html, /bottom:calc\(var\(--deck-h\) \+ 12px\)/);
+  assert.match(html, /<script src="inbox-keys\.js"><\/script>/);
+});

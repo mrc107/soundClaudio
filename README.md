@@ -27,6 +27,7 @@ The hub for Marco's record-shop tools. It is one place that links three apps and
 7. [Problems and fixes](#7-problems-and-fixes)
 8. [Words used in this guide](#8-words-used-in-this-guide)
 9. [For maintainers](#9-for-maintainers)
+10. [Licence](#licence)
 
 ---
 
@@ -344,6 +345,23 @@ The hub for Marco's record-shop tools. The hub holds the djAdmin website and its
 
 Extra requirements for maintenance: **Node.js 20 or newer** (`brew install node`) for the website tests and deploys, access to the Cloudflare account (worker `djadmin`, deployed with `npx wrangler deploy` from this folder), and for trackClaudio the Apps Script tool `clasp` (see [trackClaudio/README.md](trackClaudio/README.md)).
 
+### Repositories
+
+| Repo | Visibility | What |
+|---|---|---|
+| [mrc107/soundClaudio](https://github.com/mrc107/soundClaudio) | private | this hub: website, worker, submodule pointers |
+| [mrc107/labclaudio](https://github.com/mrc107/labclaudio) | **public** | labClaudio installer and releases (generated from labClaudio-dev by `installer/export_public.py`); the one most people need |
+| mrc107/labClaudio-dev | private | labClaudio development repo (the `labClaudio/` submodule; renamed from mrc107/labClaudio, earlier djadmin-labels) |
+| mrc107/labClaudio-archive | private | labClaudio history archive |
+| mrc107/trackClaudio | private | the tracker backend (renamed from djAdmin) |
+| mrc107/crateClaudio | private | shelving (README only for now) |
+
+Names are always spelled with a C: soundClaudio, labClaudio, trackClaudio, crateClaudio. The public repo name is lower case (`labclaudio`).
+
+### Older documents
+
+Finished plans move to [`docs/archive/`](docs/archive/) with a note on top. So far: [`PLAN-autonomous.md`](docs/archive/PLAN-autonomous.md) (the 2026-12-18 reorganisation plan, carried out).
+
 ### Clone
 
 ```sh
@@ -365,6 +383,8 @@ Each child is its own repo. The hub only records which commit of each child to u
 node --test tests
 ```
 
+`tests/worker.test.js` covers the login gate of the worker; `tests/inbox.test.js` covers the Inbox page's keyboard and accessibility rules (helpers in `site/inbox-keys.js`).
+
 ### Deploy the website
 
 ```sh
@@ -372,3 +392,7 @@ npx wrangler deploy
 ```
 
 Run it from this folder, with only committed changes in `site/` and `worker/`. Roll back with `npx wrangler rollback <version-id>` (`npx wrangler deployments list` shows the ids).
+
+## Licence
+
+The hub code (`site/`, `worker/`, `tests/`) is under the MIT licence: see [LICENSE](LICENSE). The submodules are separate repos: see each repo for its own licence.

@@ -97,3 +97,7 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - Service restarted: `/ping` app labClaudio, version 0.1.7, api 1, aliases ["djadmin-labels"].
   - Build note: `build_app.py` still needs `/opt/homebrew/bin/python3` (service venv has no pip).
   - Not done: site texts still say "djadmin-labels" (settings.html, arrivals.html); not deployed.
+- 2026-12-21: **Inbox accessibility + MIT licence + docs tidy (local commit, not pushed or deployed).**
+  - `site/index.html` + new `site/inbox-keys.js` (pure key/contrast helpers): trackClaudio issues #18 and #19 addressed (keys left to buttons and sliders, shortcuts on/off saved as `us_shortcuts`, "O" asks again when sending directly, focusable track rows, iframe title, `aria-expanded`, Undo #a83a00 5.4:1, dimmed cards 6.9:1, focus ring, full titles, Undo button in the deck, deck-height padding). Tests: `tests/inbox.test.js`.
+  - `LICENSE` (MIT, mrc107) at the hub root. `PLAN-autonomous.md` moved to `docs/archive/` (carried out).
+  - Not done: deploy (needs Marco's yes), real-browser check with a screen reader, issues #18/#19 still open on GitHub.

@@ -1,3 +1,5 @@
+> **Archived 2026-12-21.** This plan was carried out: waves 1 to 3 and the deploy switch are logged in `CLAUDE.md` ("Current state", 2026-12-18 19:40). Kept for history; `CLAUDE.md` and `DECISIONS.md` win over it. Moved from the repo root.
+
 # Plan: finish the soundClaudio reorganisation with parallel subagents (draft, 2026-12-18)
 
 Status: **proposal, nothing run.** Written by the main session (`7fe50701`, "soundClaudio main").
