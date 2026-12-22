@@ -98,3 +98,13 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 3. **The Inbox must stay usable from the phone.** So the Google move keeps (or adds) a small web/sync piece; a Mac-only design is rejected.
 **Why:** one app on the Mac, no Google quotas or Apps Script limits; IMAP works with any mail provider and avoids Google's verification for restricted Gmail access if the app is ever sold (inferred, to check). Phone use is a must for Marco.
 **Open:** who the app is for (just Marco vs tester/customers: decides the $99 Apple signing account); whether the server keeps running when the window is closed.
+
+## 2026-12-22 — Tracker into the app: the answers
+**Decided (Marco):**
+1. **Phone access via the phone-sync design:** the Mac pushes a snapshot of the open cards to the Cloudflare worker; phone decisions queue there and the Mac pulls and applies them (outbound only, no tunnel). Task T10 is part of the phase. A Mac-only gap is rejected, as on 2026-12-21.
+2. **"Nuovo totale" step: paste by hand first.** The app shows the mail text, Marco pastes the JSON the AI returns. An `Extractor` interface keeps room for the `claude` command or an API key later. The AI only extracts rows; matching and writing are plain tested Python.
+3. **Versions:** the current app ships as labClaudio **0.2.0**; the tracker and the rename to soundClaudio.app ship as **0.3.0**.
+4. **Gmail app password:** Marco will create it when the IMAP spike (T0b) needs it.
+5. **Nav label for the section: traClaudio** (repo stays trackClaudio).
+**Why:** the old Apps Script stays frozen as a safety copy; the cloud task cannot read the app's database, so it needs a replacement that always works.
+**Open:** the go for the first wave (T0a export, T0b IMAP spike, T1 SQLite store, T3 JS fixtures, T11 rename) and where `tracker.db` lives (proposal: `~/Library/Application Support/soundClaudio/`, not iCloud).
