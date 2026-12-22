@@ -5,6 +5,6 @@
   "name": "djadmin",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./site", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./site", "run_worker_first": ["/api/*", "/s/*"] },
   "vars": { "BACKEND_URL": "https://script.google.com/macros/s/AKfycbwVvPjJ7B7nYQiN4-gabVhafaygwxbD5vVEurJSV1xBW6JKjyUqEDaf7F4jPiBmygLH/exec" }
 }

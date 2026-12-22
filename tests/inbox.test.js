@@ -104,3 +104,25 @@ test('inbox: time range recomputed at each render, time-filter empty message, co
   assert.match(h, /Nothing in this time range — choose a wider range/);
   assert.match(h, /inTime\.filter\(c => c\.status === 'open'\)/);
 });
+
+// ---- Phone layout (iOS plan, task 2). Written first: these fail until tasks 3 and 5 are built. ----
+test('phone: Order / Wishlist / Skip buttons are at least 44px tall under 720px', () => {
+  const m = html.match(/@media\(max-width:720px\)\{([^@]*?)\n\}/g) || [];
+  const phone = m.join('\n');
+  const h = phone.match(/\.acts \.btn\{[^}]*min-height:(\d+)px/);
+  assert.ok(h, 'phone block must set min-height on .acts .btn');
+  assert.ok(Number(h[1]) >= 44, 'min-height ' + h[1] + 'px is below 44px');
+});
+
+test('phone: page covers the notch area and can be added to the home screen', () => {
+  assert.match(html, /<meta name="viewport"[^>]*viewport-fit=cover/);
+  assert.match(html, /rel="manifest"/);
+  assert.match(html, /apple-mobile-web-app-capable/);
+});
+
+test('phone: "Send directly" is never on for a touch device, whatever the server says', () => {
+  assert.equal(K.sendOnDevice(true, true), false, 'touch + server on');
+  assert.equal(K.sendOnDevice(true, false), true, 'desktop keeps the server setting');
+  assert.equal(K.sendOnDevice(false, true), false);
+  assert.equal(K.sendOnDevice(false, false), false);
+});

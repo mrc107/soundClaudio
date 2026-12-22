@@ -46,6 +46,9 @@
   // Order from the keyboard: with "Send directly" on, an email order needs a second press. Web orders only open the shop page.
   const orderNeedsConfirm = (sendOrders, orderVia) => !!sendOrders && orderVia !== 'web';
 
+  // "Send directly" as the page shows and uses it: never on for a touch device (the backend also gets draftOnly, see api_act).
+  const sendOnDevice = (serverSend, touch) => !!serverSend && !touch;
+
   // WCAG 2.x contrast ratio between two #rrggbb colours.
   function luminance(hex) {
     const h = String(hex).replace('#', '');
@@ -57,6 +60,6 @@
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
 
-  const api = { targetKind, keyAction, shortcutsFromStorage, shortcutsToStorage, orderNeedsConfirm, contrast, SLIDER_KEYS };
+  const api = { targetKind, keyAction, shortcutsFromStorage, shortcutsToStorage, orderNeedsConfirm, sendOnDevice, contrast, SLIDER_KEYS };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.InboxKeys = api;
 })(this);
