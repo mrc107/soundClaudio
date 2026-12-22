@@ -1,10 +1,11 @@
 {
   // Cloudflare: the static website in site/ plus one worker for /api/*. No build step.
   // Moving to another host later: the site is plain files; worker/index.mjs is ~60 lines you can port.
-  // Secrets (set in the dashboard, never here): API_KEY, TEAM_DOMAIN, POLICY_AUD.
+  // Secrets (set in the dashboard, never here): API_KEY, TEAM_DOMAIN, POLICY_AUD, SCAN_PUSH_KEY.
   "name": "djadmin",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site", "run_worker_first": ["/api/*", "/s/*"] },
+  "kv_namespaces": [{ "binding": "SCAN", "id": "e66fbe59a70945a4adaa696c681f2171" }],   // public scan pages (worker/scan.mjs)
   "vars": { "BACKEND_URL": "https://script.google.com/macros/s/AKfycbwVvPjJ7B7nYQiN4-gabVhafaygwxbD5vVEurJSV1xBW6JKjyUqEDaf7F4jPiBmygLH/exec" }
 }
