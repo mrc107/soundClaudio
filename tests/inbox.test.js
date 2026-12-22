@@ -72,9 +72,10 @@ test('"O" with Send directly on asks again for email orders; drafts and web shop
 test('contrast: Undo link and dimmed cards reach 4.5:1', () => {
   assert.ok(Math.abs(K.contrast('#000000', '#ffffff') - 21) < 1e-9);
   assert.ok(K.contrast('#ff6a1a', '#f1ebe2') < 2.5, 'the old Undo colour really failed');
-  const undo = html.match(/--acc-on-ink:(#[0-9a-f]{6})/)[1], ink = html.match(/--ink:(#[0-9a-f]{6})/)[1];
+  const tokens = fs.readFileSync(path.join(__dirname, '../site/sound.css'), 'utf8');      // the colours live in the shared tokens file
+  const undo = tokens.match(/--acc-on-ink:\s*(#[0-9a-fA-F]{6})/)[1], ink = tokens.match(/--ink:\s*(#[0-9a-fA-F]{6})/)[1];
   assert.ok(K.contrast(undo, ink) >= 4.5, 'Undo ' + K.contrast(undo, ink).toFixed(2));
-  const bg = html.match(/--bg:(#[0-9a-f]{6})/)[1], mute = html.match(/--mute:(#[0-9a-f]{6})/)[1];
+  const bg = tokens.match(/--paper:\s*(#[0-9a-fA-F]{6})/)[1], mute = tokens.match(/--ink-2:\s*(#[0-9a-fA-F]{6})/)[1];
   assert.ok(K.contrast(mute, bg) >= 4.5, 'dimmed card text ' + K.contrast(mute, bg).toFixed(2));
   assert.doesNotMatch(html, /\.card\.done\{opacity/, 'dimmed cards no longer fade their text with opacity');
 });

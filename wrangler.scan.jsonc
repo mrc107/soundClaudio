@@ -1,0 +1,8 @@
+{
+  // The public scan-page worker: deploy with `npx wrangler deploy -c wrangler.scan.jsonc`. Secret (never here): SCAN_PUSH_KEY.
+  // Separate from the login-protected `djadmin` worker on purpose: nothing here can reach the tracker backend.
+  "name": "djadmin-scan",
+  "main": "worker/scan-entry.mjs",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [{ "binding": "SCAN", "id": "e66fbe59a70945a4adaa696c681f2171" }]
+}

@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>soundClaudio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Fira+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sound.css">
 <style>
 /* Same palette and type as index.html (copied, since index.html keeps its CSS inline). */
-:root{color-scheme:dark;--bg:#141210;--card:#1d1a17;--line:#2e2924;--ink:#f1ebe2;--mute:#a59c90;--acc:#ff6a1a;--wish:#e8c547;--ok:#7bc47f}
+
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
 a{color:inherit}
 header{padding:14px max(3vw,12px) 8px}
-h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.01em}
+h1{font-size:26px;margin:0;font-weight:600;font-family:var(--cond);letter-spacing:.005em}
 h2{font-size:16px;margin:0;font-weight:600}
-.count{color:var(--mute);font-family:'Archivo Narrow','Arial Narrow',sans-serif}
+.count{color:var(--mute);font-family:var(--cond)}
 main{padding:0 max(3vw,12px) 24px;display:grid;gap:8px;max-width:720px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none}
 a.card:hover,a.card:focus-visible{border-color:var(--acc);outline:none}
 .ctx{color:var(--mute);font-size:13px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:500 13px 'Archivo Narrow','Arial Narrow',sans-serif;text-decoration:none}
+.tag{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:500 13px var(--cond);text-decoration:none}
 a.tag:hover,a.tag:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
 .ok{color:var(--ok)}.warn{color:var(--wish)}
 .soon{opacity:.55}

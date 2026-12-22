@@ -47,11 +47,16 @@ export function page(d) {
   const rows = d.tracks.map(t => `<tr><td>${esc(t.pos)}</td><td>${esc(t.title)}</td><td class="b">${t.bpm === null ? '–' : esc(t.bpm.toFixed(1))}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(d.artist)} – ${esc(d.title)}</title>
-<style>:root{color-scheme:dark}body{margin:0;padding:24px max(5vw,16px);background:#141210;color:#f1ebe2;font:16px/1.4 system-ui,sans-serif;max-width:560px}
-h1{font-size:22px;margin:0 0 4px}.l{color:#e8c547;font-weight:600;margin:0 0 20px}.a{color:#a59c90;margin:0 0 4px}
-table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-top:1px solid #2e2924}td:first-child{color:#a59c90;width:3em}.b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}</style></head>
+<style>:root{color-scheme:dark;--paper:#141519;--stock:#1D1F25;--ink:#ECEDEF;--ink-2:#A2A5AD;--rule:#31343C;--accent:#8F99FF}
+body{margin:0;padding:24px max(5vw,16px);background:var(--paper);color:var(--ink);font:15px/1.45 "Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;max-width:560px;-webkit-font-smoothing:antialiased}
+h1{font:600 26px/1.15 "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;margin:0 0 6px}
+.a{color:var(--ink-2);margin:0 0 2px}.l{color:var(--accent);font:600 16px "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;margin:0 0 20px}
+table{width:100%;border-collapse:collapse;background:var(--stock);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+td{padding:11px 12px;border-top:1px solid var(--rule)}tr:first-child td{border-top:0}td:first-child{color:var(--ink-2);width:3em}
+.b{text-align:right;font:600 16px "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.f{margin:18px 0 0;color:var(--ink-2);font-size:12px}</style></head>
 <body><p class="a">${esc(d.artist)}</p><h1>${esc(d.title)}</h1><p class="l">${esc(d.label)}</p>
-<table><caption hidden>Tracks and BPM</caption><tbody>${rows}</tbody></table></body></html>`;
+<table><caption hidden>Tracks and BPM</caption><tbody>${rows}</tbody></table><p class="f">soundClaudio</p></body></html>`;
 }
 
 /** Handles /s/* and /api/scan/*; returns null for any other path so the caller can carry on. */

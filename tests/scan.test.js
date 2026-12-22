@@ -8,7 +8,7 @@ const DATA = { label: 'Yellow Productions', artist: '.g', title: 'The Raw EP',
   tracks: [{ pos: 'A1', title: 'Chicken Coma', bpm: 122.9 }, { pos: 'A2', title: 'Jean-Claude', bpm: null }] };
 
 async function setup(extraEnv = {}) {
-  const { handle } = await import('../worker/index.mjs?' + Math.random());
+  const { handle } = await import('../worker/scan-entry.mjs?' + Math.random());
   const m = new Map();
   const SCAN = { get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, delete: async k => { m.delete(k); } };
   const env = { SCAN, SCAN_PUSH_KEY: KEY, ...extraEnv };
@@ -108,10 +108,16 @@ test('other methods and a missing store are refused cleanly', async () => {
   assert.equal((await noKv.req('GET', '/s/' + TOKEN, { key: null })).status, 503);
 });
 
-test('the push key is not the Apps Script key and a bearer key does not open /api/rpc', async () => {
+test('the public worker has no way into the tracker: /api/rpc is just a 404 there', async () => {
   const { req } = await setup();
-  const r = await req('POST', '/api/rpc', { body: { fn: 'arr_box', args: [] } });
-  assert.notEqual(r.status, 200);
+  assert.equal((await req('POST', '/api/rpc', { body: { fn: 'arr_box', args: [] } })).status, 404);
+  assert.equal((await req('GET', '/', { key: null })).status, 404);
+});
+
+test('the login-protected worker no longer serves scan pages', async () => {
+  const { handle } = await import('../worker/index.mjs?' + Math.random());
+  const r = await handle(new Request('https://site.example/s/' + TOKEN), { SCAN: { get: async () => JSON.stringify(DATA) }, SCAN_PUSH_KEY: KEY });
+  assert.equal(r.status, 404);
 });
 
 test('HEAD works for link previewers, and a damaged stored value reads as not found', async () => {

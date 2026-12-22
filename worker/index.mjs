@@ -8,11 +8,9 @@
  *      application (signature, audience, issuer, expiry all checked). Without the login gate, nothing works (503/401).
  *   2. the request is a same-origin POST (cross-site pages cannot use your login).
  * Settings (Worker → Settings → Variables and secrets): API_KEY (secret), TEAM_DOMAIN, POLICY_AUD. BACKEND_URL is in wrangler.jsonc.
- * Public exception: /s/<token> (scan page) and /api/scan/<token> (push from the Mac, SCAN_PUSH_KEY): see scan.mjs.
+ * The public QR scan pages are NOT here: they live in their own worker (scan-entry.mjs, wrangler.scan.jsonc).
  * Everything else is static files from site/, served by Cloudflare.
  */
-
-import { handleScan } from './scan.mjs';
 
 let certCache = { at: 0, keys: [] };
 
@@ -57,8 +55,6 @@ export async function verifyAccess(request, env, fetchImpl = fetch) {
 
 export async function handle(request, env, fetchImpl = fetch) {
   const url = new URL(request.url);
-  const scan = await handleScan(request, env);        // /s/<token> and /api/scan/<token>: public page + key-protected push
-  if (scan) return scan;
   if (url.pathname !== '/api/rpc') return new Response('Not found', { status: 404 });
   if (request.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405);
   const missing = ['API_KEY', 'TEAM_DOMAIN', 'POLICY_AUD', 'BACKEND_URL'].filter(k => !env[k]);       // names only, never values
