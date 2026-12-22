@@ -108,3 +108,9 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 5. **Nav label for the section: traClaudio** (repo stays trackClaudio).
 **Why:** the old Apps Script stays frozen as a safety copy; the cloud task cannot read the app's database, so it needs a replacement that always works.
 **Open:** the go for the first wave (T0a export, T0b IMAP spike, T1 SQLite store, T3 JS fixtures, T11 rename) and where `tracker.db` lives (proposal: `~/Library/Application Support/soundClaudio/`, not iCloud).
+
+## 2026-12-22: iPhone triage page + public QR scan page
+- Phone: the Inbox (`site/index.html`) gets a phone layout, home-screen manifest, and orders from touch devices are draft-only (`api_act(id, action, draftOnly)`; a UI safety net, not a security control; takes effect after `deploy-tracker`).
+- QR: one QR label per record, QR holds `<base>/s/<random token>` (never the Discogs id, so the collection cannot be enumerated). Public page shows label, artist, title, BPM per track only. Data is pushed from the Mac (`scan_push.py`, key in Keychain `soundclaudio-scan-push-key`, Cloudflare secret `SCAN_PUSH_KEY`); the Mac copy stays the truth.
+- Deployed worker `djadmin` version f8ab0eb6 (rollback cb649c3c) with KV `SCAN` (e66fbe59...). Access bypass for `/s/*` could not be created (token lacks Access edit; app list shows only the Worker-type app). OPEN: separate public worker vs own domain.
+- Printed URLs must keep working forever: base address is one setting (`[scan] base_url`); the old address must redirect if it ever changes.
