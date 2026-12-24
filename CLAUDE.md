@@ -10,7 +10,7 @@ Spelling: always with a C (soundClaudio, labClaudio, trackClaudio, crateClaudio)
 
 ## Read at the start of every session
 1. `DECISIONS.md`: what was decided and why. It wins over older notes.
-2. `HANDOFF-iphone-session.md` (2026-12-24, newest: phone page, QR scan page, restyle) and `HANDOFF-posizione-session.md` (task list §4, open questions §5).
+2. `HANDOFF-next-session.md` (2026-12-24: merges the iphone and main sessions, start here) and `HANDOFF-iphone-session.md` (2026-12-24, details: phone page, QR scan page, restyle) and `HANDOFF-posizione-session.md` (task list §4, open questions §5).
 3. `HANDOFF.md`: facts and file:line paths for the move, 100x risks, agent scores.
 4. For labels work: `~/Documents/labels/HANDOFF.md` and `~/Documents/labels/CLAUDE.md`.
 
