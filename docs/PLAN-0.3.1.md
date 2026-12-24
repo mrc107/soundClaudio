@@ -1,6 +1,6 @@
 # Plan: 0.3.1 and what follows
 
-**Progress 2026-12-24: 0.3.1 is merged, pushed and public (10 files, fingerprints compared); the service on this Mac runs it. Still open: test print, clean-user checklist, Juno check. B2, B3 (names, five tabs) and B10 (safer publishing) are on branch `names-tabs` in `~/coding/soundclaudio-031`, local only.**
+**Progress 2026-12-24: 0.3.1 is merged, pushed and public (10 files, fingerprints compared); the service on this Mac runs it. Still open: test print, clean-user checklist, Juno check. B2, B3, B4 for the app (names, five tabs, line icons) and B10 (safer publishing) are done and reviewed on branch `names-tabs` in `~/coding/soundclaudio-031`, local only, waiting for Marco to look; preview data in `~/coding/soundclaudio-preview`.**
 
 2026-12-24. Made with the Plan agent, key claims checked in the code by the main session ("ux"). **Status: Stage A approved by Marco 2026-12-24 (local commits only). One review in total, tests once per group.**
 Design questions: `UX-REVIEW.md` decides. Bugs and numbers: `REVIEW.md`. Handoff covered: `HANDOFF-2026-12-24-release-0.3.0.md`.
