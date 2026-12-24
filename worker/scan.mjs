@@ -47,7 +47,7 @@ export function page(d) {
   const rows = d.tracks.map(t => `<tr><td>${esc(t.pos)}</td><td>${esc(t.title)}</td><td class="b">${t.bpm === null ? '–' : esc(t.bpm.toFixed(1))}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(d.artist)} – ${esc(d.title)}</title>
-<style>:root{color-scheme:dark;--paper:#141519;--stock:#1D1F25;--ink:#ECEDEF;--ink-2:#A2A5AD;--rule:#31343C;--accent:#8F99FF}
+<style>:root{color-scheme:dark;--paper:#141519;--stock:#1D1F25;--ink:#ECEDEF;--ink-2:#A2A5AD;--rule:#31343C;--accent:#5CD0C8}
 body{margin:0;padding:24px max(5vw,16px);background:var(--paper);color:var(--ink);font:15px/1.45 "Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;max-width:560px;-webkit-font-smoothing:antialiased}
 h1{font:600 26px/1.15 "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;margin:0 0 6px}
 .a{color:var(--ink-2);margin:0 0 2px}.l{color:var(--accent);font:600 16px "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;margin:0 0 20px}

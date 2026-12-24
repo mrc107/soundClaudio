@@ -4,13 +4,13 @@
 :root{
   color-scheme:dark;
   --paper:#141519; --stock:#1D1F25; --ink:#ECEDEF; --ink-2:#A2A5AD; --rule:#31343C;
-  --accent:#8F99FF; --accent-ink:#10122E; --accent-soft:#272B55;
+  --accent:#5CD0C8; --accent-ink:#08201F; --accent-soft:#133A3A;
   --ok:#7CD3A1; --ok-soft:#1B3427; --warn:#E8B75B; --warn-soft:#3A2E15; --bad:#FF9C93; --bad-soft:#3E1D1A;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
   --font:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --cond:"Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;
-  /* website only: a raised surface for buttons on cards, and the accent colour for text on the light toast (7.7:1 on --ink) */
-  --raise:#272A32; --acc-on-ink:#2631B5;
+  /* website only: a raised surface for buttons on cards, and the accent colour for text on the light toast (5.4:1 on --ink) */
+  --raise:#272A32; --acc-on-ink:#0B6B6B;
   /* names the website pages already use, pointing at the shared tokens */
   --bg:var(--paper); --card:var(--stock); --line:var(--rule); --mute:var(--ink-2); --acc:var(--accent); --wish:var(--warn);
 }
