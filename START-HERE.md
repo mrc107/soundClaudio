@@ -11,6 +11,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 ## Which note for which job
 | Job | Read | Status |
 |---|---|---|
+| **Looks, demo copy, missing players**: where the work stands | `HANDOFF-2026-12-24-looks-demo-players.md` | **current, read first** |
 | What the "ux" session left: next release (mail fixes, new design), home page request, group buying idea, broken git refs | `HANDOFF-2026-12-24-ux.md` | **current** |
 | **Anything design related**: pages, names, logos, images, install flow, order of design work | `UX-REVIEW.md` (tokens: `labClaudio/DESIGN.md`) | **source of truth** (Marco, 2026-12-24) |
 | **The new look**: stages, where the code is, how to release it | `docs/PLAN-new-look.md` | **current**, stage 1 merged, not released |
