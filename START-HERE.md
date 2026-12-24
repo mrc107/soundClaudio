@@ -11,6 +11,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 ## Which note for which job
 | Job | Read | Status |
 |---|---|---|
+| labClaudio 0.3.0 release, what is left (iCloud build gotcha, Pillow 0.3.1, UX items, Juno check) | `HANDOFF-2026-12-24-release-0.3.0.md` | **current** (newest, 2026-12-24 evening) |
 | Tracker migration (Apps Script -> Python), steps 4-6, what is left | `HANDOFF-2026-12-24-totali.md`, then `migration.md` (19-step plan, untracked) | **current** |
 | Claudiorg digital column, Bandcamp cart, tracker deploy @20, v0.2.0 candidate | `HANDOFF-2026-12-24-main.md` | current for those topics |
 | Phone page, QR scan page (worker `djadmin-scan` not deployed), website restyle | `HANDOFF-iphone-session.md` | current for those topics |
