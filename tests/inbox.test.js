@@ -127,3 +127,29 @@ test('phone: "Send directly" is never on for a touch device, whatever the server
   assert.equal(K.sendOnDevice(false, true), false);
   assert.equal(K.sendOnDevice(false, false), false);
 });
+
+// ---- Swipe gestures (iOS plan, task 4). Horizontal only: vertical drags stay page scrolling. Right = order, left = skip. ----
+test('swipeAction: long, mostly horizontal drags only', () => {
+  assert.equal(K.swipeAction({ dx: 120, dy: 6 }), 'order');
+  assert.equal(K.swipeAction({ dx: -120, dy: -10 }), 'skip');
+  assert.equal(K.swipeAction({ dx: 60, dy: 0 }), null, 'too short');
+  assert.equal(K.swipeAction({ dx: 100, dy: 80 }), null, 'diagonal is a scroll, not a swipe');
+  assert.equal(K.swipeAction({ dx: 5, dy: -200 }), null, 'vertical never acts');
+  assert.equal(K.swipeAction({ dx: 0, dy: 0 }), null);
+});
+
+test('swipeStartOk: not from buttons, links, sliders, text fields or the opened detail', () => {
+  assert.equal(K.swipeStartOk({ tag: 'ARTICLE', isCard: true }), true);
+  assert.equal(K.swipeStartOk({ tag: 'DIV' }), true);
+  for (const t of [{ tag: 'BUTTON' }, { tag: 'A' }, { tag: 'INPUT', type: 'range' }, { tag: 'INPUT', type: 'search' }, { tag: 'DIV', inDetail: true }, { tag: 'IFRAME' }])
+    assert.equal(K.swipeStartOk(t), false, t.tag);
+});
+
+test('markup: cards allow vertical scroll only, and the list uses the swipe helpers', () => {
+  assert.match(html, /\.card\{[^}]*touch-action:pan-y pinch-zoom/, 'vertical scroll and pinch-zoom stay');
+  assert.match(html, /K\.swipeAction\(/);
+  assert.match(html, /K\.swipeStartOk\(/);
+  assert.match(html, /!e\.isPrimary \|\| sw/, 'a second finger never starts or replaces a swipe');
+  assert.match(html, /orderVia === 'web'\) \{ toast\(/, 'a swipe never opens a web shop');
+  assert.match(html, /pointerType !== 'touch'/, 'swipes are for touch only; a mouse drag never acts');
+});

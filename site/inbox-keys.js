@@ -49,6 +49,22 @@
   // "Send directly" as the page shows and uses it: never on for a touch device (the backend also gets draftOnly, see api_act).
   const sendOnDevice = (serverSend, touch) => !!serverSend && !touch;
 
+  // Swipes on a card (touch). Horizontal only, so vertical drags stay page scrolling: right = order, left = skip.
+  // Wishlist stays a button. Order from a phone only ever makes a draft (see sendOnDevice).
+  const SWIPE_MIN = 90, SWIPE_RATIO = 2;
+  function swipeAction(d) {
+    const ax = Math.abs(d.dx), ay = Math.abs(d.dy);
+    if (ax < SWIPE_MIN || ax < SWIPE_RATIO * ay) return null;
+    return d.dx > 0 ? 'order' : 'skip';
+  }
+  // May a swipe start on this element? Not on controls, text fields, sliders, the player frame or the opened detail.
+  function swipeStartOk(t) {
+    t = t || {};
+    if (t.inDetail || String(t.tag || '').toLowerCase() === 'iframe') return false;
+    const k = targetKind(t);
+    return k === 'page' || k === 'card';
+  }
+
   // WCAG 2.x contrast ratio between two #rrggbb colours.
   function luminance(hex) {
     const h = String(hex).replace('#', '');
@@ -60,6 +76,6 @@
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
 
-  const api = { targetKind, keyAction, shortcutsFromStorage, shortcutsToStorage, orderNeedsConfirm, sendOnDevice, contrast, SLIDER_KEYS };
+  const api = { targetKind, keyAction, shortcutsFromStorage, shortcutsToStorage, orderNeedsConfirm, sendOnDevice, swipeAction, swipeStartOk, SWIPE_MIN, contrast, SLIDER_KEYS };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.InboxKeys = api;
 })(this);

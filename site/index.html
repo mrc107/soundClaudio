@@ -38,7 +38,8 @@ input[type=search]{background:var(--card);border:1px solid var(--line);color:var
 .tfilter[hidden],.tfilter [hidden]{display:none}.tfilter input[type=number]{width:5em}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{padding:0 max(3vw,12px);display:grid;gap:8px}
-.card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;touch-action:pan-y pinch-zoom}
+.card.sw-order{border-color:var(--accent)}.card.sw-skip{border-color:var(--bad)}
 .card:focus-visible,.card.sel{border-color:var(--acc)}
 /* dimmed (done/skipped) cards: no opacity, so text keeps its contrast: --mute on --bg is 6.9:1 */
 .card.done{background:var(--bg);border-style:dashed}.card.done .cover{opacity:.45}.card.done a.t,.card.done .ctx{color:var(--mute)}
@@ -475,6 +476,31 @@ $('list').onclick = e => {
   if (e.target.closest('a,.detail')) return;
   if (i !== sel) select(i);
 };
+/* swipes: touch only. Right = order (a draft on a phone), left = skip; the toast has Undo. Vertical drags scroll as usual. */
+let sw = null, swiped = false;
+$('list').addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || !e.isPrimary || sw) return;      // one finger, one swipe at a time
+  const card = e.target.closest('.card'); if (!card || card.classList.contains('done')) return;
+  const t = e.target;
+  if (!K.swipeStartOk({ tag: t.tagName, type: t.type, inDetail: !!t.closest('.detail,button,a,input,select,iframe') })) return;
+  sw = { card, x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+$('list').addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, a = K.swipeAction({ dx, dy: e.clientY - sw.y });
+  sw.card.style.transform = Math.abs(dx) > 12 ? 'translateX(' + Math.max(-60, Math.min(60, dx / 2)) + 'px)' : '';
+  sw.card.classList.toggle('sw-order', a === 'order'); sw.card.classList.toggle('sw-skip', a === 'skip');
+});
+const swEnd = e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const s = sw; sw = null;
+  const a = e.type === 'pointerup' ? K.swipeAction({ dx: e.clientX - s.x, dy: e.clientY - s.y }) : null;
+  s.card.style.transform = ''; s.card.classList.remove('sw-order', 'sw-skip');
+  if (a === 'order' && (view[+s.card.dataset.i] || {}).orderVia === 'web') { toast('A web shop order opens the shop: open the card and tap Order.', false); return; }   // a mis-swipe must not open a shop tab
+  if (a) { swiped = true; setTimeout(() => { swiped = false; }, 400); act(+s.card.dataset.i, a); }
+};
+$('list').addEventListener('pointerup', swEnd); $('list').addEventListener('pointercancel', swEnd);
+$('list').addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);   // the tap that ends a swipe is not a click on the card
 document.addEventListener('keydown', e => {
   const el = e.target instanceof Element ? e.target : null;
   const action = K.keyAction({ key: e.key, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey, mode, shortcutsOn,
