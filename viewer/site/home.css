@@ -1,0 +1,11 @@
+/* The start page of the shared site. Colours, type and cards come from the app's own sound.css. */
+body{margin:0;background:var(--paper)}
+.home{max-width:900px;margin:0 auto;padding:40px 20px 64px}
+.home header{display:flex;gap:28px;align-items:center;margin-bottom:32px}
+.sc-base .home h1{font-size:36px}.home header p{font-size:18px;color:var(--ink-2);margin:8px 0 0}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:28px}
+.doors a{display:block;padding:20px 22px;color:var(--ink);text-decoration:none}.doors a:hover{border-color:var(--sec)}
+.doors b{display:block;font:600 22px var(--cond);margin-bottom:6px;color:var(--sec)}.doors span{color:var(--ink-2)}
+.home>p a{color:var(--sec)}
+html:not(.may-news) .doors [data-need="news"],html:not(.may-collection) .doors [data-need="collection"]{display:none}
+@media(max-width:640px){.home{padding:22px 14px 48px}.home header{gap:16px}.home header .sc-record{--size:84px}.sc-base .home h1{font-size:28px}.home header p{font-size:16px}}

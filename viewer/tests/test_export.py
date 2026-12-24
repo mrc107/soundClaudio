@@ -147,7 +147,7 @@ class Cli(unittest.TestCase):
         dist = self.tmp / "dist"
         data = json.loads((dist / "data/collection.json").read_text())
         self.assertEqual(len(data["records"]), 4)
-        self.assertTrue(all((dist / n).exists() for n in ("collection.html", "shelves.html", "tracker.html")))
+        self.assertTrue(all((dist / n).exists() for n in ("collection.html", "shelves.html", "news.html", "home.html", "get.html")))
         self.assertTrue((dist / "covers/111.jpg").exists())
         self.assertFalse((dist / "covers/222.jpg").exists())
         self.assertEqual(run(self.tmp, "--write"), 0)
@@ -216,7 +216,7 @@ class Cli(unittest.TestCase):
     def test_changed_app_page_stops_and_leaves_nothing(self):
         ui = self.tmp / "ui"; ui.mkdir()
         (ui / "tracker").mkdir()
-        for n in page.AS_IS + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
+        for n in page.AS_IS + ["shell.js"] + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
         f = ui / "shelves.html"; f.write_text(f.read_text().replace("Date added", "Bought on"))
         self.assertEqual(run(self.tmp, "--write", "--ui", str(ui)), 1)
         self.assertFalse((self.tmp / "dist").exists())
@@ -281,6 +281,15 @@ class Page(unittest.TestCase):
             self.assertLess(html.index("/ui/readonly.js"), html.index('src="/%s"' % p["js"]))
             for src in __import__("re").findall(r'(?:src|href)="/(ui/[^"#]+)"', html):          # nothing on the page points at a file that is not online
                 if not src.endswith(".html"): self.assertIn(src, page.OUTPUT, p["name"])
+
+    def test_the_shops_tab_is_news_here(self):
+        shell = page.swap((page.UI / "shell.js").read_text(encoding="utf-8"), page.SHELL, "navigation")
+        self.assertIn('name: "News", href: "/news"', shell); self.assertNotIn('"Shops"', shell)
+        html, script = self.make(page.TRACKER)
+        self.assertIn('href="/news"', html); self.assertNotIn("'/tracker'", script)
+        home = (page.HERE / "site/home.html").read_text(encoding="utf-8")
+        for a in ("/collection", "/shelves", "/news", "/get"): self.assertIn('href="%s"' % a, home)
+        self.assertNotRegex(home, r"<script(?![^>]*\ssrc=)")
 
     def test_shelves(self):
         html, script = self.make(page.SHELVES)

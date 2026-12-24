@@ -1,12 +1,13 @@
 # viewer: the read-only collection site
 
 A copy of Marco's collection and shelves that chosen friends can browse and play. Plan: `docs/PLAN-sharing.md`, Stage A.
-**Live since 2026-12-24** at `soundclaudio.uovo.cc`. Three pages with the app's own addresses: `/collection` (also `/`), `/shelves`, `/tracker` (New releases).
+**Live since 2026-12-24** at `soundclaudio.uovo.cc`. Addresses: `/` (start page), `/collection`, `/shelves`, `/news` (the app's Shops > New releases; the old `/tracker` forwards), and `/get`: the README and the
+installers, made by `download/getpage.py`. `/get` is the only path the worker serves without a login. After a README change: export and deploy again.
 
 ## Publish
 1. `~/Library/"Application Support"/soundClaudio/labClaudio/venvs/arrivals/bin/python viewer/news.py --apply` (news and previews, from a copy of the tracker's database; only new cards are looked up).
 2. `python3 viewer/export.py` (dry run), then `--write`. Check it with `python3 viewer/preview.py`.
-3. `npx wrangler deploy -c wrangler.viewer.jsonc`, then in a private window `/`, `/data/collection.json`, `/data/news.json` and one cover must ask for a login.
+3. `npx wrangler deploy -c wrangler.viewer.jsonc`, then in a private window `/`, `/news`, `/data/collection.json`, `/data/news.json` and one cover must ask for a login.
 
 ## How it fits together
     labClaudio on the Mac (127.0.0.1:8766, only read) -> export.py -> viewer/dist/ -> (later) wrangler deploy -> worker + login
@@ -32,7 +33,8 @@ After a wanted change in the app's page, check that no new control edits data, t
 | `viewer/export.py` | builds `dist/`; dry run by default, `--write` to build |
 | `viewer/news.py` | collects the news cards and their players into `dist-news.json` (git-ignored) |
 | `viewer/page.py` | makes the shared pages from the app's pages |
-| `viewer/site/` | `readonly.js`, `readonly.css`: the only page files of our own |
+| `viewer/site/` | `readonly.js`, `readonly.css` and the start page `home.*`: the only page files of our own |
+| `download/` | the page `/get`: `page.html`, its look and script, and `getpage.py`, which turns the README into it |
 | `viewer/fetch_links.py` | fills missing player links and covers through labClaudio; dry run by default, `--apply --limit N` |
 | `viewer/preview.py` | shows `dist/` on 127.0.0.1 only, no login, never deployed |
 | `worker/viewer.mjs`, `wrangler.viewer.jsonc` | login check, switches, security headers; deploy config |
@@ -58,6 +60,9 @@ Cards that are open or on the wishlist, with only the keys in `news.py` `CARD_KE
 (SoundCloud `/s-…`, Samply, Dropbox) are left out; a price only when it came from the shop's public page. A few titles are still the words of the link in the mail.
 
 ## Contract: worker
+- **`OPEN` = "yes"** in `wrangler.viewer.jsonc`: every page is public, still read-only, and the three settings below are not used (Marco, 2026-12-24).
+  Cloudflare Access must let everyone through too: a rule with action Bypass, include Everyone, on every Access application of the site.
+  To close the site again: change that rule back to Allow for chosen addresses, remove `OPEN`, and deploy.
 - Env: `TEAM_DOMAIN`, `POLICY_AUD` (Access), `FRIENDS` (a secret, because it holds email addresses):
   `{"friend@example.com": ["collection"], "other@example.com": ["collection", "space", "news"]}`.
 - `collection` opens Collection and Shelves, `news` opens New releases (page, script and data). Unknown address, missing switch, missing or broken settings: refused.

@@ -84,7 +84,7 @@ class Fetch(unittest.TestCase):
 class Preview(unittest.TestCase):
     def setUp(self):
         self._t = tempfile.TemporaryDirectory(); self.d = Path(self._t.name)
-        (self.d / "dist/sub").mkdir(parents=True); (self.d / "dist/collection.html").write_text("hi"); (self.d / "dist/shelves.html").write_text("sh")
+        (self.d / "dist/sub").mkdir(parents=True); (self.d / "dist/home.html").write_text("hi"); (self.d / "dist/collection.html").write_text("co"); (self.d / "dist/shelves.html").write_text("sh")
         (self.d / "dist/sub/a.txt").write_text("a"); (self.d / "secret.txt").write_text("s")
         self.srv = preview.make_server(self.d / "dist", 0)
         self.port = self.srv.server_address[1]
@@ -96,7 +96,7 @@ class Preview(unittest.TestCase):
         r = c.getresponse(); return r.status, r.read()
     def test_serves(self):
         self.assertEqual(self.req("GET", "/"), (200, b"hi"))
-        self.assertEqual(self.req("GET", "/collection?x=1"), (200, b"hi"))
+        self.assertEqual(self.req("GET", "/collection?x=1"), (200, b"co"))
         self.assertEqual(self.req("GET", "/shelves"), (200, b"sh"))
         self.assertEqual(self.req("GET", "/sub/a.txt")[0], 200)
         self.assertEqual(self.req("HEAD", "/")[0], 200)

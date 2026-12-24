@@ -12,6 +12,9 @@
   "compatibility_date": "2026-12-01",
   // Create the Access application for this address BEFORE the first deploy (without it the worker refuses everybody).
   "routes": [{ "pattern": "soundclaudio.uovo.cc", "custom_domain": true }],
+  // "yes" = the whole site is public (Marco, 2026-12-24). To close it again: remove this line, deploy, and turn the Bypass rule of the
+  // site's Access application back into Allow for chosen addresses.
+  "vars": { "OPEN": "yes" },
   "workers_dev": false,
   "preview_urls": false,
   "assets": { "directory": "./viewer/dist", "binding": "ASSETS", "run_worker_first": true }

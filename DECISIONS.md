@@ -166,11 +166,13 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **One place per explanation:** the README gives a short version and links to the full guides in the public app repo.
 - **When the next app version is out:** remove the "In 0.3.1" column with the old tab names from `README.md`.
 
-## 2026-12-24: Public download page (Marco)
-- `download/`: one page in the app's look with the buttons for the newest stable release and the README below. Planned address `get.uovo.cc`, without a login.
-- **The buttons are live:** the page asks GitHub for the latest release each time it opens. Drafts and test versions are never offered. If GitHub does not answer, the buttons open its download page.
-- **The README is built in** at every deploy, so `README.md` stays the only copy to edit. After a README change: deploy again.
+## 2026-12-24: One address for everything (Marco)
+- **`soundclaudio.uovo.cc`** is the read-only hub: `/` start page, `/shelves`, `/collection`, `/news`, and `/get` with the README and the installers.
+- **News** is the website's name for the app's Shops tab, because only New releases is shared there. In the app the tab stays **Shops**: it also has orders and bills.
+- `/get` is part of the same site and is built from `README.md` at every export, so the README stays the only copy to edit. This replaces the planned `get.uovo.cc`.
+- **Its buttons are live:** the page asks GitHub for the latest stable release each time it opens. If GitHub does not answer, the buttons open its download page.
 
-## 2026-12-24: Email-code login for friends: how (open)
-- The site's login accepts only members of the Cloudflare account, so friends need the emailed one-time code.
-- **That code is a setting for the whole account**, so the login rules of every other site are checked first. Waiting for Marco's OK.
+## 2026-12-24: The whole website is public (Marco)
+- Marco shares the link with a few friends, but anyone who has it can read Collection, Shelves and News. News has Claudio's OK (Marco, 2026-12-24).
+- The site stays read-only, and search engines are asked not to list it.
+- **Email-code login is not needed for now.** Its open points, if the site closes again: the login code is kept behind the `OPEN` switch, and the account's other login rules must be checked first.

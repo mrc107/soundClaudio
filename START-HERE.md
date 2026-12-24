@@ -11,6 +11,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 ## Which note for which job
 | Job | Read | Status |
 |---|---|---|
+| What the "ux" session left: next release (mail fixes, new design), home page request, group buying idea, broken git refs | `HANDOFF-2026-12-24-ux.md` | **current** |
 | **Anything design related**: pages, names, logos, images, install flow, order of design work | `UX-REVIEW.md` (tokens: `labClaudio/DESIGN.md`) | **source of truth** (Marco, 2026-12-24) |
 | What is being built next: 0.3.1 and after, with agent and model per task | `docs/PLAN-0.3.1.md` | **current**, Stage A approved |
 | Bugs and numbers behind it (labels, shelves, inbox) | `REVIEW.md` | current; its selling points are not in scope |
@@ -23,8 +24,8 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 | What soundClaudio is, for a new user: website, Mac app, what each tab does | `README.md` | **current**, for non-technical readers |
 | Install from source, repositories, submodules | `docs/DEVELOPERS.md` | current |
 | How to run, test or publish anything: commands, versions, ports | `docs/RUN.md` | **current** |
-| **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, Marco only |
-| The public download page (newest release + README) | `download/build.py` (top comment), `docs/RUN.md` | built, not published |
+| **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, public |
+| The page `/get` (newest release + README) | `download/getpage.py` (top comment), `viewer/README.md` | part of the shared site |
 
 ## Files that are local only
 `HANDOFF*.md` are git-ignored in this repo on purpose, so they exist on this Mac only. `START-HERE.md`, `CLAUDE.md`, `DECISIONS.md` are tracked.

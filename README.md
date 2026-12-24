@@ -9,7 +9,7 @@ It is made for record collectors and DJs who keep their collection on [Discogs](
 | **For** | Browsing and hearing Marco's collection | Managing **your own** collection |
 | **Works on** | Any computer or phone with a browser, Windows too | Mac only (macOS 12 or newer; [older Macs](#older-macs)) |
 | **Install** | Nothing | About 5 minutes, no Terminal |
-| **You need** | An invitation from Marco | A free Discogs account |
+| **You need** | Nothing, it is open to everyone | A free Discogs account |
 | **Can you change things?** | No, it is read-only | Yes |
 | **Start here** | [Use the website](#use-the-website) | [Install the Mac app](#install-the-mac-app) |
 
@@ -19,15 +19,14 @@ It is made for record collectors and DJs who keep their collection on [Discogs](
 
 ## Use the website
 
-1. **Ask Marco for an invitation.** He adds your email address. Without it the site says it is not open to your address.
-2. Open **<https://soundclaudio.uovo.cc>** and log in with that address.
-3. Pick a tab at the top:
+1. Open **<https://soundclaudio.uovo.cc>**. There is no login.
+2. Pick a tab at the top:
 
 | Tab | What you can do |
 |---|---|
 | **Collection** | Search and sort every record. Click one to hear it. |
 | **Shelves** | See the shelves crate by crate. Open a crate, or list all releases or tracks and filter them, for example by BPM. |
-| **Shops** | Hear new releases from record shops. You see this tab only if Marco opened it for you. |
+| **News** | Hear new releases from record shops. |
 
 You can't break anything: the website has no buttons that change, order or print. It is a copy that Marco refreshes, so it can be a little behind his app.
 
@@ -160,8 +159,7 @@ Your Discogs token and label size. Everything the app can do, in detail: [the us
 
 | What you see | What to do |
 |---|---|
-| **Website:** "This page is not open to your address" | Log in with the address Marco invited, or ask him to add yours |
-| **Website:** a page stays empty | Reload it: your login may have ended |
+| **Website:** a page stays empty | Reload it |
 | macOS says the app can't be opened or verified | Follow [step 3](#3-open-it-and-confirm-once) |
 | The app says it is for another kind of Mac | You took the other chip's file: download the other one |
 | Discogs does not accept the token | Generate a new one and paste the whole code |

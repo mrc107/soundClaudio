@@ -23,9 +23,10 @@ async function setup() {
   const ASSETS = { async fetch(req) {
     assetCalls.push(req.url);
     const p = new URL(req.url).pathname;
-    if (p === '/tracker' || p === '/data/news.json' || p === '/ui/tracker/tracker.js') return new Response('news');
+    if (p === '/news' || p === '/data/news.json' || p === '/ui/tracker/tracker.js') return new Response('news');
     if (p === '/ui/sound.css') return new Response('css');
-    if (p === '/collection' || p === '/shelves') {
+    if (/^\/get(\.html$|$|\/)/.test(p)) return new Response('get');
+    if (p === '/home' || p === '/collection' || p === '/shelves') {
       if (req.headers.get('If-None-Match') === '"v1"') return new Response(null, { status: 304, headers: { ETag: '"v1"' } });
       return new Response('<html>page</html>', { headers: { 'Content-Type': 'text/html', ETag: '"v1"', 'Cache-Control': 'public, max-age=999' } });
     }
@@ -181,12 +182,12 @@ test('wrangler.viewer.jsonc: name, assets and worker-first, no secrets, no publi
   assert.equal(cfg.workers_dev, false); assert.equal(cfg.preview_urls, false);
   assert.deepEqual(cfg.assets, { directory: './viewer/dist', binding: 'ASSETS', run_worker_first: true });
   for (const k of ['TEAM_DOMAIN', 'POLICY_AUD', 'FRIENDS']) assert.ok(raw.includes(k));
-  assert.ok(!cfg.vars);
+  assert.deepEqual(cfg.vars, { OPEN: 'yes' });                                // no secret as a plain variable
 });
 
 test('worker: the app\'s own addresses: / and /collection, /shelves; only after the login', async () => {
   const { call, sign, good, assetCalls } = await setup();
-  for (const [u, want] of [['/', '/collection'], ['/collection', '/collection'], ['/collection/?cube=A1.1', '/collection'], ['/shelves', '/shelves'], ['/shelves/', '/shelves']]) {
+  for (const [u, want] of [['/', '/home'], ['/collection', '/collection'], ['/collection/?cube=A1.1', '/collection'], ['/shelves', '/shelves'], ['/shelves/', '/shelves']]) {
     assert.equal((await call(null, { url: 'https://v.example' + u })).status, 401);
     assert.equal(assetCalls.length, 0);
     const r = await call(await sign(good()), { url: 'https://v.example' + u });
@@ -198,7 +199,7 @@ test('worker: the app\'s own addresses: / and /collection, /shelves; only after 
 test('worker: the news switch opens New releases, the collection switch does not, and the other way round', async () => {
   const { call, sign, good, assetCalls } = await setup();
   const anna = await sign(good()), bob = await sign(good('bob@example.com'));      // anna: collection; bob: news
-  const news = ['/tracker', '/tracker/', '/data/news.json', '/ui/tracker/tracker.js'], coll = ['/collection', '/shelves', '/data/collection.json', '/covers/1.jpg'];
+  const news = ['/news', '/news/', '/data/news.json', '/ui/tracker/tracker.js'], coll = ['/collection', '/shelves', '/data/collection.json', '/covers/1.jpg'];
   for (const u of news) {
     const no = await call(anna, { url: 'https://v.example' + u }); assert.equal(no.status, 403, u); assertSecure(no, u);
     const yes = await call(bob, { url: 'https://v.example' + u }); assert.equal(yes.status, 200, u); assertSecure(yes, u, CSP_NEWS_PARTS);
@@ -208,12 +209,42 @@ test('worker: the news switch opens New releases, the collection switch does not
     assert.equal((await call(bob, { url: 'https://v.example' + u })).status, 403, u);
   }
   for (const t of [anna, bob]) assert.equal((await call(t, { url: 'https://v.example/ui/sound.css' })).status, 200);
-  assert.equal(await (await call(bob)).text(), 'news');                               // bob's home page is the one he may open
+  assert.equal((await call(bob)).status, 200);                                        // the start page is for both
+  const old = await call(bob, { url: 'https://v.example/tracker' });
+  assert.equal(old.status, 302); assert.equal(old.headers.get('Location'), '/news'); assertSecure(old, 'old address', CSP_PARTS);
+  assert.equal((await call(anna, { url: 'https://v.example/tracker' })).status, 403);
   assert.deepEqual(await (await call(anna, { url: 'https://v.example/data/switches.json' })).json(), ['collection']);
   assert.deepEqual(await (await call(bob, { url: 'https://v.example/data/switches.json' })).json(), ['news']);
   assetCalls.length = 0;
-  for (const u of ['/data/news%2Ejson', '/data/%6eews.json', '//data/news.json', '/data//news.json', '/data%2Fnews.json', '/DATA/news.json', '/Tracker', '/tracker.html', '/data/news.json/'])
+  for (const u of ['/data/news%2Ejson', '/data/%6eews.json', '//data/news.json', '/data//news.json', '/data%2Fnews.json', '/DATA/news.json', '/News', '/news.html', '/tracker.html', '/data/news.json/'])
     assert.notEqual((await call(anna, { url: 'https://v.example' + u })).status, 200, u);      // no other spelling gets there
+  assert.equal(assetCalls.length, 0);
+});
+
+test('worker: /get is open to everyone, and nothing else is, however it is spelled', async () => {
+  const { call, assetCalls } = await setup();
+  for (const u of ['/get', '/get/', '/get/download.js', '/get/ui/sound.css']) {
+    const r = await call(null, { url: 'https://v.example' + u, e: { FRIENDS: '' } });
+    assert.equal(r.status, 200, u); assert.match(r.headers.get('Content-Security-Policy'), /connect-src https:\/\/api\.github\.com;/); assert.match(r.headers.get('Content-Security-Policy'), /script-src 'self'/);
+  }
+  assetCalls.length = 0;
+  for (const u of ['/', '/home', '/news', '/collection', '/ui/sound.css', '/data/collection.json', '/get.html', '/getx', '/get/../data/news.json', '/get/%2e%2e/data/news.json', '/get/..%2fdata/news.json',
+    '/get//data/news.json', '/get/data/news.json', '/get/ui/../../data/collection.json', '/GET', '/get/covers/1.jpg', '/get/news.json'])
+    assert.equal((await call(null, { url: 'https://v.example' + u })).status, 401, u);
+  assert.equal((await call(null, { url: 'https://v.example/get', method: 'POST' })).status, 405);
+  assert.equal(assetCalls.length, 0);
+});
+
+test('worker: OPEN "yes" lets everyone read every page, still read-only and only our files; any other value keeps the login', async () => {
+  const { call, assetCalls } = await setup();
+  const e = { OPEN: 'yes', TEAM_DOMAIN: '', POLICY_AUD: '', FRIENDS: '' };
+  for (const u of ['/', '/collection', '/shelves', '/news', '/data/news.json', '/data/collection.json', '/covers/1.jpg']) assert.equal((await call(null, { url: 'https://v.example' + u, e })).status, 200, u);
+  assert.deepEqual(await (await call(null, { url: 'https://v.example/data/switches.json', e })).json(), ['collection', 'news']);
+  assertSecure(await call(null, { url: 'https://v.example/shelves', e }), 'open');
+  assert.equal((await call(null, { url: 'https://v.example/', method: 'POST', e })).status, 405);
+  assert.equal((await call(null, { url: 'https://v.example/data/%6eews.json', e })).status, 404);
+  assetCalls.length = 0;
+  for (const OPEN of ['', 'no', 'true', undefined]) assert.equal((await call(null, { e: { OPEN } })).status, 401, String(OPEN));
   assert.equal(assetCalls.length, 0);
 });
 

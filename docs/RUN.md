@@ -18,7 +18,7 @@ Add a missing command the moment you find it, after running it. Names of setting
 |---|---|
 | Hub: site and workers | `node --test tests` |
 | Hub: shared site builder | `python3 -m unittest discover -s viewer/tests` |
-| Hub: download page | `python3 -m unittest discover -s download/tests` |
+| Hub: the public page `/get` (part of the shared site, made from `README.md`) | `python3 -m unittest discover -s download/tests` |
 | labClaudio, Python | `cd labClaudio && "$VP" -m pytest -q arrivals/tests tracker/tests macapp/tests` |
 | labClaudio, page code | `cd labClaudio && node --test arrivals/tests/js macapp/tests/js` |
 | trackClaudio | `cd trackClaudio && node --test tests` |
@@ -32,7 +32,6 @@ Add a missing command the moment you find it, after running it. Names of setting
 |---|---|---|
 | Hub website, worker `djadmin` | `wrangler.jsonc` | `npx wrangler deploy` (not run in this check) |
 | Shared read-only site, worker `soundclaudio-viewer` | `wrangler.viewer.jsonc` | build first, see `viewer/README.md`; then `npx wrangler deploy -c wrangler.viewer.jsonc` |
-| Public download page, worker `soundclaudio-download` | `wrangler.download.jsonc` | `npx wrangler deploy -c wrangler.download.jsonc` (builds itself from `README.md`) |
 | QR scan pages, worker `djadmin-scan` | `wrangler.scan.jsonc` | not deployed yet |
 | Old tracker (Apps Script) | in `trackClaudio/` | `deploy-tracker` (a function in `~/.zshrc`, asks before it pushes; not run in this check) |
 

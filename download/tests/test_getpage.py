@@ -1,7 +1,7 @@
 import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import build as B
+import getpage as B
 
 
 class Convert(unittest.TestCase):
@@ -22,10 +22,12 @@ class Convert(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_real_readme(self):
         with tempfile.TemporaryDirectory() as t:
-            B.build(Path(t) / "dist"); B.build(Path(t) / "dist")
-            d = Path(t) / "dist"; h = (d / "index.html").read_text()
+            d = Path(t) / "dist"; B.write(d); h = (d / "get.html").read_text()
             self.assertEqual(sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file()),
-                             ["_headers", "download.css", "download.js", "index.html", "ui/logo.svg", "ui/nav.css", "ui/sound.css"])
+                             sorted(B.FILES))
+            for f in ("get.html", "get/ui/sound.css", "get/ui/nav.css", "get/download.css"):      # without a login only /get... can be loaded
+                for a in __import__("re").findall(r"""(?:src="|<link[^>]*href="|<use href="|url\(["']?)(/[^"')#]+)""", (d / f).read_text()):
+                    self.assertIn(a.lstrip("/"), B.FILES, f)
             self.assertIn('id="install-the-mac-app"', h); self.assertNotIn("**", h); self.assertNotIn("](", h)
 
     def test_broken_anchor_stops(self):

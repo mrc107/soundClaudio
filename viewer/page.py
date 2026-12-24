@@ -4,14 +4,19 @@
 The pages are never copied by hand: every export starts again from the app's files, so the shared site follows the app.
 Each change below must match exactly once. If the app's page changes so that one no longer fits, the export stops and says which.
 """
-import re, shutil
+import re, shutil, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "download"))
+import getpage                                                                   # noqa: E402  the public page /get
 UI = HERE.parent / "labClaudio/arrivals/ui"
-AS_IS = ["sound.css", "nav.css", "shell.js", "logo.svg", "shelf-filter.js", "tracker/juno-clips.js", "tracker/vinylfuture-clips.js",
+AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "tracker/juno-clips.js", "tracker/vinylfuture-clips.js",
          "tracker/preload-queue.js", "tracker/inbox-keys.js", "tracker/time-filter.js"]      # copied from the app, unchanged
-OURS = ["readonly.js", "readonly.css"]                                           # viewer/site/: the data adapter and the hiding rules
+OURS = ["readonly.js", "readonly.css", "home.css", "home.js"]                    # viewer/site/: the data adapter, the hiding rules, the start page
+# the navigation bar: the app's Shops tab is only New releases here, so it is called News and lives at /news (Marco, 2026-12-24)
+SHELL = [('name: "Shops", href: "/tracker"', 'name: "News", href: "/news"'),
+         ('if (under("/tracker") ||', 'if (under("/news") || under("/tracker") ||')]
 NOINDEX = '<meta name="robots" content="noindex,nofollow">\n'
 CSS = '<link rel="stylesheet" href="/ui/readonly.css">\n'
 ADAPTER = '<script src="/ui/readonly.js"></script>\n'
@@ -65,7 +70,7 @@ COLLECTION = {
     ],
 }
 TRACKER = {
-    "name": "New releases", "src": "tracker/tracker.html", "out": "tracker.html", "js": "ui/tracker/tracker.js", "controls": "controls-tracker.txt", "blocks": 2,
+    "name": "New releases", "src": "tracker/tracker.html", "out": "news.html", "js": "ui/tracker/tracker.js", "controls": "controls-tracker.txt", "blocks": 2,
     "html": [
         ('<link rel="stylesheet" href="/ui/sound.css">', NOINDEX + '<link rel="stylesheet" href="/ui/sound.css">'),
         ('</head>\n<body>', CSS + '</head>\n<body class="shared">'),
@@ -75,10 +80,13 @@ TRACKER = {
         ('<script src="/ui/tracker/first-run.js"></script>\n', ''),
         ('<script src="/ui/tracker/sync-view.js"></script>\n', ''),
         ('<script src="/ui/tracker/backfill-view.js"></script>\n', ''),
+        ('<title>New releases ·', '<title>News ·'),
+        ('id="vInbox" href="/tracker"', 'id="vInbox" href="/news"'),
         (' · O order (asks again when Order sends the mail) · W wishlist · S skip · U undo', ''),
         ('One-key shortcuts (J, K, O, W, S, U, Space, arrows…)', 'One-key shortcuts (J, K, Space, arrows…)'),
     ],
     "script": [
+        ("history.pushState(null, '', '/tracker');", "history.pushState(null, '', '/news');"),
         ("function act(i, a) {\n", "function act(i, a) {\n  return;                                        // read-only: no order, wishlist or skip\n"),
         ("""+ ' to listen · ' + inTime.filter(c => c.status === 'wishlist').length + ' in wishlist';""", """+ ' to listen';"""),
         ("'Nothing here. Sync runs every 30 minutes.'", "'Nothing here.'"),
@@ -88,7 +96,7 @@ TRACKER = {
     ],
 }
 PAGES = [COLLECTION, SHELVES, TRACKER]
-OUTPUT = [x for p in PAGES for x in (p["out"], p["js"])] + ["ui/" + f for f in AS_IS + OURS]     # everything that goes online besides data/ and covers/
+OUTPUT = [x for p in PAGES for x in (p["out"], p["js"])] + ["ui/" + f for f in AS_IS + OURS + ["shell.js"]] + ["home.html"] + getpage.FILES   # everything that goes online besides data/ and covers/
 
 
 def swap(text, changes, name):
@@ -130,7 +138,7 @@ def check_controls(source, saved, name="Shelves"):
 
 def build(ui, ours, dst):
     """Write exactly OUTPUT into the new folder dst."""
-    for f in [ui / p["src"] for p in PAGES] + [ui / n for n in AS_IS] + [ours / n for n in OURS + [p["controls"] for p in PAGES]]:
+    for f in [ui / p["src"] for p in PAGES] + [ui / n for n in AS_IS + ["shell.js"]] + [ours / n for n in OURS + ["home.html"] + [p["controls"] for p in PAGES]]:
         if f.is_symlink() or not f.is_file():
             raise PageError("%s is missing or is a link." % f)
     done = []
@@ -139,16 +147,21 @@ def build(ui, ours, dst):
         html, script = make(source, p)
         check_controls(source, (ours / p["controls"]).read_text(encoding="utf-8"), p["name"])
         done += [(p["out"], html), (p["js"], script)]
+    done.append(("ui/shell.js", swap((ui / "shell.js").read_text(encoding="utf-8"), SHELL, "navigation")))
     (dst / "ui/tracker").mkdir(parents=True)
     for name, text in done:
         (dst / name).write_text(text, encoding="utf-8")
     for src, names in ((ui, AS_IS), (ours, OURS)):
         for n in names:
             shutil.copyfile(src / n, dst / "ui" / n)
+    shutil.copyfile(ours / "home.html", dst / "home.html")
+    try:
+        getpage.write(dst, ui)
+    except getpage.BuildError as e:
+        raise PageError("The page /get: %s" % e)
 
 
 if __name__ == "__main__":
-    import sys
     if sys.argv[1:] != ["--save-controls"]:
         sys.exit("Usage: python3 viewer/page.py --save-controls")
     for p in PAGES:

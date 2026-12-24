@@ -68,8 +68,8 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
 - 2026-12-24 (later): **shared read-only site is live** at `soundclaudio.uovo.cc/collection` (worker `soundclaudio-viewer`, Cloudflare Access, Marco only so far). It is the app's own Shelves page, built by `viewer/export.py`; how it works and how to publish: `viewer/README.md`, plan: `docs/PLAN-sharing.md`.
   - New Shelves layout in the app and on the site: filters, covers (Dock effect), table with Date added, player bar at the bottom. Not in a released app version yet.
   - Open: finish `viewer/fetch_links.py` and publish again, iPhone test, one Move + Undo in the app, first friend.
-- 2026-12-24 (night): **shared site mirrors the app's Collection, Shelves and New releases; download page built, NOT published.**
-  - Shared site: version `e174255b`. New releases opens only for people with the `news` switch (`FRIENDS` secret). Private share links (SoundCloud `/s-`, Samply, Dropbox) are left out by `viewer/news.py`.
-  - `download/` + `wrangler.download.jsonc`: public page with live links to the newest stable release and the README. Planned address `get.uovo.cc`, waits for Marco's yes.
-  - Email-code login for friends: not switched on, the account's other login rules come first (ask Marco).
+- 2026-12-24 (night): **shared site mirrors the app's Collection, Shelves and New releases; hub with `/news` and `/get`.**
+  - Private share links (SoundCloud `/s-`, Samply, Dropbox) are left out by `viewer/news.py`.
+  - Addresses: `/` start page, `/collection`, `/shelves`, `/news` (was `/tracker`), `/get` (README + live links to the newest stable release, `download/getpage.py`).
+  - **Public since 2026-12-24, no login** (`OPEN` in `wrangler.viewer.jsonc` + a Bypass rule in Cloudflare Access). Marco changes Access rules in the dashboard: the `cf` login here may only read them. News has Claudio's OK.
   - Run, test and publish commands: `docs/RUN.md`. The running app needs a restart to get the mail fix and the new previews.

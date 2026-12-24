@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Build download/dist/, the public download page: page.html + README.md + the app's own look. Standard library only.
+"""Make /get, the public page of the site: page.html + README.md + the app's own look. Standard library only.
 
-  python3 download/build.py        (wrangler runs this by itself before every deploy, so the page always has the README of that moment)
+viewer/export.py --write puts it into viewer/dist with the rest of the site. After a README change: export and deploy again.
 
 The converter knows only the Markdown our README uses. Anything else stops the build, so a half-converted page never goes online.
 """
-import html, re, shutil, sys
+import html, re, shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HUB = HERE.parent
 UI = HUB / "labClaudio/arrivals/ui"
 LOOK = ["sound.css", "nav.css", "logo.svg"]
+OWN = ["download.js", "download.css"]
+FILES = ["get.html"] + ["get/" + n for n in OWN] + ["get/ui/" + n for n in LOOK]
 REPO = "https://github.com/mrc107/soundClaudio/blob/main/"
 
 
@@ -103,26 +105,12 @@ def page(template, readme):
     return done
 
 
-def build(dst=HERE / "dist"):
+def write(dst, ui=UI):
+    """Put FILES into the folder dst (viewer/page.py calls this for every export of the site)."""
     made = page((HERE / "page.html").read_text(encoding="utf-8"), (HUB / "README.md").read_text(encoding="utf-8"))
-    new = dst.with_name(dst.name + ".new")
-    shutil.rmtree(new, ignore_errors=True)                       # only our own half-made folder
-    (new / "ui").mkdir(parents=True)
-    (new / "index.html").write_text(made, encoding="utf-8")
-    for n in ("download.js", "download.css", "_headers"):
-        shutil.copyfile(HERE / n, new / n)
-    for n in LOOK:
-        shutil.copyfile(UI / n, new / "ui" / n)
-    old = dst.with_name(dst.name + ".previous")
-    if dst.exists():
-        shutil.rmtree(old, ignore_errors=True)
-        dst.rename(old)
-    new.rename(dst)
-
-
-if __name__ == "__main__":
-    try:
-        build()
-    except (BuildError, OSError) as e:
-        sys.exit("STOPPED: %s" % e)
-    print("Built download/dist")
+    (dst / "get/ui").mkdir(parents=True)
+    (dst / "get.html").write_text(made, encoding="utf-8")
+    for n in OWN:
+        shutil.copyfile(HERE / n, dst / "get" / n)
+    for n in LOOK:                                               # its own copy of the look: everything outside /get needs a login
+        (dst / "get/ui" / n).write_text((ui / n).read_text(encoding="utf-8").replace('url("/ui/', 'url("/get/ui/'), encoding="utf-8")

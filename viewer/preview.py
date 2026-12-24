@@ -15,7 +15,7 @@ def make_server(root, port):
 
         def translate_path(self, path):
             p = path.split("?")[0]
-            path = {"/": "/collection.html", "/collection": "/collection.html", "/shelves": "/shelves.html", "/tracker": "/tracker.html"}.get(p, path)   # like the worker
+            path = {"/": "/home.html", "/collection": "/collection.html", "/shelves": "/shelves.html", "/news": "/news.html", "/get": "/get.html"}.get(p, path)   # like the worker
             p = Path(super().translate_path(path)).resolve()
             if p != root and root not in p.parents:
                 return str(root / "__nope__")
