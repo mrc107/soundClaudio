@@ -21,11 +21,17 @@ Add a missing command the moment you find it, after running it. Names of setting
 | Hub: the public page `/get` (part of the shared site, made from `README.md`) | `python3 -m unittest discover -s download/tests` |
 | labClaudio, Python | `cd labClaudio && "$VP" -m pytest -q arrivals/tests tracker/tests macapp/tests` |
 | labClaudio, page code | `cd labClaudio && node --test arrivals/tests/js macapp/tests/js` |
+| Demo copy for a friend | `python3 -m unittest discover -s demo/tests` |
 | trackClaudio | `cd trackClaudio && node --test tests` |
 
 ## The running app
 - `http://127.0.0.1:8766`, serving straight from `labClaudio/`. HTML, CSS and JS changes show on reload; **Python changes need a restart** (ask Marco first).
 - Port: `LABCLAUDIO_PORT` overrides the settings file. Tracker database: `LABCLAUDIO_TRACKER_DB` overrides the default place. For tests on real data use a copy of the database, never the original.
+
+## A demo copy for a friend
+- `/opt/homebrew/bin/python3 demo/build_demo.py` is a dry run: it makes the clean copy, checks it for private things and says what is in it. Add `--apply` to build both apps (about two minutes) into `~/Library/Caches/soundClaudio-build/demo/`.
+- It reads the running app's records and database and changes nothing. Only committed program files go in: commit first.
+- What is off and what works: the lists at the top of `labClaudio/demo.py`. What leaves the Mac: the lists at the top of `demo/build_demo.py`.
 
 ## Sites (every deploy needs Marco's yes)
 | Site | Config | Deploy |

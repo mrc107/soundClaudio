@@ -12,7 +12,7 @@ sys.path.insert(0, str(HUB / "demo"))
 import build_demo as B  # noqa: E402
 
 SECRETS = [b"boss@shop.example", b"me@mail.example", b"abc123thread", b"mail.google.com", b"PRIVATEKEY", b"dropbox", b"gave me this price", b"77.70", b"owes", b"Pat said",
-           b"ciao amico", b"Bob 20/12", b"MyWord", b"mydiscogs", b"boss/label", b"quote from the mail"]
+           b"ciao amico", b"Bob 20/12", b"MyWord", b"mydiscogs", b"boss/label", b"quote from the mail", b"still owes", b"questi sono", b"4711", b"KEY-FROM", b"confirmed", b"DO NOT SHARE", b"from Anna"]
 
 
 def fill(db):
@@ -31,11 +31,16 @@ def fill(db):
         tx.upsert("Links", dict(base, id="L3", status="open", url="https://soundcloud.com/x/y/s-PRIVATEKEY", title="C"))
         tx.upsert("Releases", {"key": "K1", "status": "paid", "artist": "A", "title": "Good Record", "price": "15 EUR", "price_charged": "14.80", "promo_link": "https://mail.google.com/x",
                                "order_link": "https://mail.google.com/y", "notes": "Pat said yes", "highlight": "quote from the mail", "expected_arrival": "2027 (Bob 20/12)",
-                               "other_links": "https://hardwax.com/1 https://www.dropbox.com/s/PRIVATEKEY"})
+                               "other_links": "https://hardwax.com/1?mc_eid=PRIVATEKEY https://www.dropbox.com/s/PRIVATEKEY questi sono", "clone": "https://clone.nl/x?customer=4711",
+                               "discogs": "https://www.discogs.com/search/?q=A+Good+Record&type=release&t=PRIVATEKEY"})
+        tx.upsert("Releases", {"key": "KEY-FROM-SUBJECT", "status": "promo", "title": "questi sono per te"})
+        tx.upsert("Releases", {"key": "KEY-FROM-SUBJECT2", "status": "ordered", "title": "questi sono per te", "catno": "ABC1"})
     c = sqlite3.connect(db)
     with c:
         c.execute("insert into Totali (date,total_stated,unmatched,raw,link,message_id) values ('2026-12-05','135','ciao amico','owes','https://mail.google.com/z','abc123thread')")
-        c.execute("insert into Arrivals (date,as_written,price,totale_link) values ('2026-12-05','good rec','14.80','https://mail.google.com/z')")
+        c.execute("insert into Arrivals (date,as_written,price,totale_link) values ('2026-12-05','good rec from Anna','14.80','https://mail.google.com/z')")
+        c.execute("update Arrivals set matched_key='K1', matched_release='A - Good Record', confidence='high', action='marked (Pat confirmed)'")
+        c.execute("insert into Arrivals (date,as_written,price,totale_link) values ('2026-12-05','Pat still owes me','20','https://mail.google.com/z')")
         c.execute("insert into Lists (date,subject,summary,link) values ('2026-12-05','ciao amico','Pat said','https://mail.google.com/z')")
         c.execute("insert into _processed (message_id) values ('abc123thread')")
     c.close()
@@ -54,6 +59,8 @@ def files(d):
     (d / "labels_store" / "89x36" / "1.fp").write_text("f00")
     (d / "labels_store" / "notes.txt").write_text("SCANCODE")
     (d / "shelf" / "shelf_plan.csv").write_text("x")
+    (d / "shelf" / "digital_cache.json").write_text(json.dumps({"tracks": {"1|A1": {"quality": "aiff", "path_hint": "promo DO NOT SHARE.aiff"}}, "releases": {}}))
+    (d / "arrivals" / "bpm_field_log.csv").write_text("bought from Anna")
     (d / "arrivals" / "art_cache" / "1.jpg").write_bytes(b"\xff\xd8")
     (d / "arrivals" / "art_cache" / "1.json").write_text(json.dumps({"id": 1, "title": "x", "notes": "write to label@label.example", "community": {"contributors": [{"username": "someone"}]}}))
 
@@ -77,13 +84,13 @@ class Demo(unittest.TestCase):
         raw = b"".join(p.read_bytes() for p in s.rglob("*") if p.is_file())
         for x in SECRETS + [b"SCANCODE", b"label.example", b"someone"]:
             self.assertNotIn(x, raw, x)
-        self.assertEqual((counts["Links"], counts["left out"], counts["Releases"], counts["covers"]), (2, 1, 1, 1))
+        self.assertEqual((counts["Links"], counts["left out"], counts["Releases"], counts["covers"]), (2, 1, 2, 1))
         self.assertEqual((self.d / "live.db").read_bytes(), before)
 
     def test_what_the_pages_need_is_there(self):
         s, _ = self.seed()
         self.assertEqual(sorted(str(p.relative_to(s)) for p in s.rglob("*") if p.is_file()), sorted([
-            "BUILD", "tracker.db", "data/news_sources.json", "data/records_v10.csv", "data/shelf/shelf_plan.csv", "data/arrivals/state.json",
+            "BUILD", "tracker.db", "data/news_sources.json", "data/records_v10.csv", "data/shelf/shelf_plan.csv", "data/shelf/digital_cache.json", "data/arrivals/state.json",
             "data/arrivals/art_cache/1.jpg", "data/arrivals/art_cache/1.json", "data/labels_store/89x36/1.pdf", "data/labels_store/89x36/1.fp"]))
         from tracker import api, store
         a = api.Api(store.Store(s / "tracker.db"))
@@ -96,7 +103,11 @@ class Demo(unittest.TestCase):
         t = a.api_tracker()
         self.assertEqual(t["releases"][0]["expected_arrival"], "2027")
         self.assertEqual(t["releases"][0]["other_links"], "https://hardwax.com/1")
+        self.assertEqual(t["releases"][0]["discogs"], "https://www.discogs.com/search/?q=A+Good+Record&type=release")
+        self.assertEqual({x["title"] for x in t["releases"]}, {"Good Record", "ABC1"})
         self.assertEqual(t["totali"][0]["total_stated"], "135")
+        w = a.tot_data()["weeks"][0]                       # the bills page still shows its lines, matched to the order
+        self.assertEqual([(x["release"], x["as_written"], x["paid"]) for x in w["items"]], [("A – Good Record", "", 14.8), ("", "Record", 20.0)])
 
     def test_the_scan_stops_the_build(self):
         for text in ("a@b.example", "/Users/x/y", "https://mail.google.com/1", "https://we.tl/t-1", "tokentoken"):

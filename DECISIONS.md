@@ -187,3 +187,16 @@ Chosen from ten prototypes (`docs/design/alternatives/`): first 4A "Tidy" with t
 - **One search box** in the top bar. Collection and News are two separate lists, so nobody takes a record in a shop for one on the shelf.
 - **The public start page may load cover pictures from the shops.** Those shops then see the visitor's address, as they already do on News.
 - **Good pairings are not on the public site** until Marco says so.
+
+## 2026-12-24: One layout, three looks to choose from (Marco)
+Marco wanted to keep the old look, Tidy and the others side by side. Two full layouts would mean building and testing every change twice, so:
+- **The layout is one** (Tidy). One desk and the Tempo map come later as pages, not as themes.
+- **The look is a choice** in Settings and at the bottom of the start page: **Standard** (as before, light or dark like the computer), **White label** (always light), **Booth** (always dark). It is kept per browser, so a visitor of the public site chooses for themselves.
+- The first one is called Standard and not Current, because "Current" reads as "the one chosen now".
+- `labClaudio/arrivals/ui/looks.css` may only hold rules about a chosen look: Standard cannot change by accident (a test checks it).
+
+## 2026-12-24: A demo copy to hand to a friend (Marco)
+- **The app with Marco's records in it; mail, orders and Discogs are off.** Every button stays visible, greyed out, and the server refuses the calls as well.
+- **It works by a list of what is allowed** (`labClaudio/demo.py`), so anything new is off in the demo until someone adds it.
+- **In it on purpose:** orders with prices and the weekly bill totals. **Never in it:** mail addresses, mail text, links to mails, notes, private share links, prices a shop gave only by mail, logins, scan codes. `demo/build_demo.py` stops when it finds one.
+- **It lives apart** (own name, port 8777, own folder), so a friend who has the real app keeps their own data, Rekordbox and passwords.

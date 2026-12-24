@@ -25,6 +25,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 | What soundClaudio is, for a new user: website, Mac app, what each tab does | `README.md` | **current**, for non-technical readers |
 | Install from source, repositories, submodules | `docs/DEVELOPERS.md` | current |
 | How to run, test or publish anything: commands, versions, ports | `docs/RUN.md` | **current** |
+| **A demo copy of the app for a friend**: build it, what is in it and what is off | `docs/RUN.md`, "A demo copy for a friend" | **current** |
 | **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, public |
 | The page `/get` (newest release + README) | `download/getpage.py` (top comment), `viewer/README.md` | part of the shared site |
 

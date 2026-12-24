@@ -9,7 +9,7 @@
 
 The records are read, never changed: the database is copied first. What leaves this Mac is on the lists below and nothing else:
   in:   the collection, tracks, tempos, crates, pairings, covers, players, labels already made; the news cards as on the public site; orders with their prices
-  out:  mail addresses, mail text, links to mails, notes, private share links, prices the shop only gave by mail, logins, scan codes, backups, file paths
+  out:  mail addresses, mail text (also the shop's words on a weekly bill), names of music files, old Discogs notes, links to mails, notes, private share links, prices the shop only gave by mail, logins, scan codes, backups, file paths
 """
 import argparse
 import csv
@@ -22,6 +22,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 HERE = Path(__file__).resolve().parent
 HUB = HERE.parent
@@ -35,16 +36,16 @@ OUT = Path("~/Library/Caches/soundClaudio-build/demo").expanduser()        # out
 LIVE = Path("~/Documents/GitHub/soundClaudio").expanduser()
 FILES = ["rpm_sides.csv", "ISO_Country_Codes.csv", "pairings.json", "shelf/shelf_plan.csv", "shelf/shelf_layout.json", "shelf/pins.json",
          "shelf/digital_cache.json", "shelf/digital_exclude.json", "shelf/bandcamp_cache.json", "arrivals/bpm_overrides.csv",
-         "arrivals/bpm_field_log.csv", "arrivals/collection_cache.json"]
+         "arrivals/collection_cache.json"]                # not bpm_field_log.csv: it holds what stood in the owner's Discogs notes before
 MAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z][A-Za-z0-9.-]+")
 MAIL_LINK = re.compile(rb"mail\.google\.com|message[-_]id", re.I)
 NO_MAIL = "shop-%d@demo.invalid"                       # .invalid can never be a real address
 LINK_KEEP = ["id", "status", "host", "kind", "genres", "personal", "priority", "decided_at", "currency"]
-RELEASE_KEEP = ["key", "status", "artist", "title", "format", "label", "catno", "genres", "price", "release_date", "edition", "priority", "short_key",
-                "promo_date", "order_date", "arrived_date", "price_charged", "best_price", "best_shop"]
+RELEASE_KEEP = ["status", "artist", "title", "format", "label", "catno", "genres", "price", "release_date", "priority", "promo_date",
+                "order_date", "arrived_date", "price_charged", "best_price", "best_shop"]
 RELEASE_LINKS = ["bandcamp", "soundcloud", "youtube", "clone", "other_links", "discogs"]
 TOTAL_KEEP = ["date", "total_stated", "special_total", "sum_items", "diff_vs_tot", "n_items"]
-ARRIVAL_KEEP = ["date", "as_written", "price", "matched_key", "matched_release", "confidence", "action"]
+ARRIVAL_KEEP = ["date", "price", "matched_release", "confidence"]
 
 
 # of a Discogs release: no free text and no names of the members who wrote it
@@ -56,9 +57,15 @@ class DemoError(SystemExit):
     pass
 
 
-def words(v):
-    """A field with one or more links: private share links and addresses out, the rest as it was."""
-    return " ".join(w for w in str(v or "").split() if not news.private(w) and "@" not in w)
+def links(v):
+    """A field with one or more links, with the rules of the public site: no words, no tracking or customer keys, no private share links.
+    A Discogs search keeps its question, or it would open an empty page."""
+    out = []
+    for w in str(v or "").split():
+        u = urlsplit(w)
+        ask = [(k, x) for k, x in parse_qsl(u.query) if k in ("q", "type")] if u.scheme == "https" and u.hostname == "www.discogs.com" and u.path.startswith("/search") else []
+        out.append(urlunsplit(("https", u.hostname, u.path, urlencode(ask), "")) if ask and "@" not in w else news.link(w))
+    return " ".join(filter(None, out))
 
 
 def clean_link(r, shops):
@@ -76,10 +83,15 @@ def clean_link(r, shops):
     return out
 
 
-def clean_release(r):
+def clean_release(r, key):
+    """One order, or None. Without an artist the title may be the subject of a mail: a promo is left out, an order keeps only its number."""
     out = {k: news.text(r[k]) for k in RELEASE_KEEP}
-    out["key"] = r["key"]
-    out.update({k: words(r[k]) for k in RELEASE_LINKS})
+    if not out["artist"]:
+        if r["status"] == "promo":
+            return None
+        out["title"] = out["catno"] or "Record"
+    out["key"] = key                                       # the real key is made from the mail's subject
+    out.update({k: links(r[k]) for k in RELEASE_LINKS})
     day = re.match(r"\d{4}(-\d\d-\d\d)?", str(r["expected_arrival"] or ""))
     out["expected_arrival"] = day.group(0) if day else ""
     return out
@@ -104,9 +116,17 @@ def make_db(src, dst):
     store.Store(dst).set_setting("SETTINGS", json.dumps({
         "shops": [{"email": alias[s["email"]], "name": news.text(s["name"]), "order": s["order"], "cart": ""} for s in shops],
         "tasteLabels": [], "personalWord": "", "discogsUser": ""}))
-    out = {"Links": [c for c in (clean_link(r, alias) for r in rows["Links"]) if c], "Releases": [clean_release(r) for r in rows["Releases"]],
-           "Totali": [{**{k: r[k] for k in TOTAL_KEEP}, "message_id": f"demo-{i}"} for i, r in enumerate(rows["Totali"])],
-           "Arrivals": [{k: r[k] for k in ARRIVAL_KEEP} for r in rows["Arrivals"]]}
+    releases = {r["key"]: c for i, r in enumerate(rows["Releases"], 1) if (c := clean_release(r, f"demo-{i}"))}
+    bills = {m: f"demo-bill-{i}" for i, m in enumerate(sorted({r["link"] for r in rows["Totali"] if r["link"]} | {r["totale_link"] for r in rows["Arrivals"] if r["totale_link"]}), 1)}
+
+    def arrival(r):
+        """A line of a weekly bill. The words are the shop's own from its mail, so they stay here: the page shows the record it was matched to."""
+        known = releases.get(r["matched_key"])
+        return {**{k: r[k] for k in ARRIVAL_KEEP}, "matched_key": known["key"] if known else "", "as_written": "" if known else "Record",
+                "matched_release": " - ".join(filter(None, (known["artist"], known["title"]))) if known else "", "totale_link": bills.get(r["totale_link"], "")}
+    out = {"Links": [c for c in (clean_link(r, alias) for r in rows["Links"]) if c], "Releases": list(releases.values()),
+           "Totali": [{**{k: r[k] for k in TOTAL_KEEP}, "link": bills.get(r["link"], ""), "message_id": f"demo-{i}"} for i, r in enumerate(rows["Totali"])],
+           "Arrivals": [arrival(r) for r in rows["Arrivals"]]}
     db = sqlite3.connect(dst)
     with db:
         for t, rs in out.items():
@@ -138,6 +158,12 @@ def copy_data(src, dst):
             to = Path(dst) / "labels_store" / f.parent.name / f.name
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, to)
+    d = Path(dst) / "shelf" / "digital_cache.json"
+    if d.is_file():                                                            # quality of the digital files, without the names of the files
+        j = json.loads(d.read_text(encoding="utf-8"))
+        for t in (j.get("tracks") or {}).values():
+            t.pop("path_hint", None)
+        d.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
     today = datetime.date.today().isoformat()
     (Path(dst) / "arrivals" / "state.json").write_text(json.dumps({"last_run": today, "batches": {}}), encoding="utf-8")
     n = 0
@@ -217,6 +243,7 @@ def dress(M):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="build the demo copy for a friend")
     ap.add_argument("--apply", action="store_true", help="build (without it: a dry run)")
+    ap.add_argument("--names", action="store_true", help="also print every title of the orders and news cards: no program can spot a friend's name in one")
     ap.add_argument("--arch", action="append", choices=["arm64", "x86_64"])
     ap.add_argument("--data", type=Path, default=LIVE / "labClaudio")
     ap.add_argument("--db", type=Path, default=Path("~/Library/Application Support/soundClaudio/tracker/tracker.db").expanduser())
@@ -232,6 +259,10 @@ def main(argv=None):
         counts = make_seed(seed, a.data, a.db, a.news, secrets)
         size = sum(f.stat().st_size for f in seed.rglob("*") if f.is_file()) / 1e6
         print(f"clean copy: {size:.0f} MB, " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        if a.names:
+            con = sqlite3.connect(seed / "tracker.db")
+            print("\n".join(["ORDERS"] + [f"  {x} - {t}" for x, t in con.execute("select artist, title from Releases")] + ["NEWS"] + [f"  {t}" for t, in con.execute("select title from Links")]))
+            con.close()
         if not a.apply:
             print("dry run: nothing was built. Add --apply")
             return 0

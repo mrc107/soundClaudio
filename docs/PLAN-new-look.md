@@ -5,6 +5,7 @@ Chosen by Marco on 2026-12-24 from ten prototypes (`docs/design/alternatives/`, 
 | Stage | What | State |
 |---|---|---|
 | 1. Tidy + cover wall (4A + covers of 4B) | one player that goes on across tabs, one search box, Covers / Flick / List, BPM ranges and ±8 % filters, What next?, start page | merged into main in both repos on this Mac on 2026-12-24; **not pushed, not deployed** |
+| 1b. Look picker | Standard, White label, Booth; in Settings and on the start page | built and reviewed on branch `look-picker`, not merged |
 | 2. One desk (1A) | Collection and Shelves become one page | not started |
 | 3. Tempo map (5A) | the map as a page of its own, using the rules of What next? (`what-next.js`) | prototype only: curved lines, zoom on the BPM range |
 
@@ -12,6 +13,10 @@ Chosen by Marco on 2026-12-24 from ten prototypes (`docs/design/alternatives/`, 
 - `labClaudio/arrivals/ui/`: `player.js` (the bar), `search.js` (header search), `covers.js` (wall and flick), `records.js` (BPM ranges, 45 at 33), `what-next.js`.
 - `labClaudio/arrivals/pairings.py`: good pairings, `pairings.json` in the data folder. Not on the public site.
 - `viewer/page.py`: makes the public pages from the same files; `viewer/site/controls*.txt` are the lists of buttons it checks.
+
+## Where the looks live
+- `labClaudio/arrivals/ui/looks.css` (colours, letters, shapes per look) and `fonts/` (Archivo, Saira, Courier Prime, open licences beside them); the picker itself is in `shell.js`.
+- A new page needs `<link rel="stylesheet" href="/ui/looks.css">` before `</head>`; a new look needs a block in `looks.css` and a line in `LOOKS`.
 
 ## To release stage 1, in this order (each needs Marco's yes)
 1. Done on 2026-12-24: merged in both repos, app restarted. Use it for a day.
