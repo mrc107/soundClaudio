@@ -1,0 +1,18 @@
+{
+  // The read-only collection site. Every path goes through worker/viewer.mjs (login + friend list), assets included.
+  // Settings: set all three with `npx wrangler secret put <NAME> -c wrangler.viewer.jsonc`. Never in this file, and not as plain
+  // variables in the dashboard: a deploy removes those (the site then refuses everybody).
+  //   TEAM_DOMAIN  the Access team name, e.g. "myteam" or "myteam.cloudflareaccess.com"
+  //   POLICY_AUD   the Audience tag of the Access application for this site
+  //   FRIENDS      secret, JSON: {"friend@example.com": ["collection"], "other@example.com": ["collection", "space"]}
+  // Build the files first: viewer/export.py --write. Deploy:   npx wrangler deploy -c wrangler.viewer.jsonc
+  // Roll back:                                                  npx wrangler rollback -c wrangler.viewer.jsonc
+  "name": "soundclaudio-viewer",
+  "main": "worker/viewer.mjs",
+  "compatibility_date": "2026-12-01",
+  // Create the Access application for this address BEFORE the first deploy (without it the worker refuses everybody).
+  "routes": [{ "pattern": "soundclaudio.uovo.cc", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./viewer/dist", "binding": "ASSETS", "run_worker_first": true }
+}

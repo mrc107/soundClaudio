@@ -1,0 +1,6 @@
+/* The shared copy: hide what edits, prints, buys or selects. The look itself is labClaudio's own. */
+#undo,#editlink,#bcbtn,#mv,
+.sc-nav .sc-tab:not([data-section="shelves"]),
+#bar2,#sumbar,[data-move],[data-print],[data-dsall],[data-dsnone],[data-sall],[data-snone],
+.ctools .segc,#cw th.tk,#cw td.tk,
+#dgbox,#srcbox,details[data-facet="tag"]{display:none!important}

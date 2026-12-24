@@ -130,3 +130,14 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **Decided:** the app icon is a record above the row of BPM dots, one dot teal. Files: `docs/design/app-icon.svg`, and a simpler `app-icon-small.svg` for 16 and 32 px.
 - **Rejected:** A (record with a C: looks like many music apps) and C (record with a printed label: too busy when small). Drafts: `docs/design/icon-directions.html`.
 - **Open:** the mark in the app's top bar is still the record with the C; bring it in line with the tab icons (plan B4).
+
+## 2026-12-24: the shared read-only site is the app's own Shelves page (Marco)
+- **Decided:** friends see labClaudio's Shelves page without the controls that edit. `viewer/page.py` builds it from `arrivals/ui/shelves.html` at every export. Details: `viewer/README.md`.
+- **Rejected:** a separate design for the shared site (built first, set aside in `~/Backups/viewer_own_design_20261224/`).
+- **Why:** one page to maintain, and friends see what Marco sees.
+- **Not shared:** BPM source, the Rekordbox column, orders, prices. (Date added is shared since later the same day.)
+
+## 2026-12-24: Shelves layout: filters, covers, table, player bar (Marco)
+- **Decided:** Releases and Tracks show filters at the far left, then the covers (they grow in the middle while scrolling, like the Dock), then the table with **Date added** and narrower columns. Filters and covers hide with a button. A click opens a player bar at the bottom, not a second table.
+- **Crates stays as it was**, side panel included; only its covers got the same effect, and its player is in the bottom bar.
+- **Both** the app and the shared website, on Mac, Windows and iPhone.

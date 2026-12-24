@@ -20,6 +20,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 | Phone page, QR scan page (worker `djadmin-scan` not deployed), website restyle | `HANDOFF-iphone-session.md` | current for those topics |
 | Merge of the two sessions above, first look at everything | `HANDOFF-next-session.md` | older summary (02:10); superseded by the two notes above where they differ |
 | Folder move and rename of 2026-12-18 (repos, venvs, LaunchAgent) | `HANDOFF-posizione-session.md`, `HANDOFF.md` | **history**: the move is done; read only to understand paths and 100x risks |
+| **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, Marco only |
 
 ## Files that are local only
 `HANDOFF*.md` are git-ignored in this repo on purpose, so they exist on this Mac only. `START-HERE.md`, `CLAUDE.md`, `DECISIONS.md` are tracked.

@@ -10,3 +10,7 @@ HANDOFF*.md
 # tool output
 .wrangler/
 node_modules/
+viewer/dist*
+
+# Python cache
+__pycache__/
