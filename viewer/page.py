@@ -21,6 +21,7 @@ class PageError(Exception):
 SHELL = [('name: "Shelves", href: "/shelves"', 'name: "Shelves", href: "/"')]              # the shared page lives at /
 
 HTML = [
+    ('<body class="sc-base">', '<body class="sc-base shared">'),                  # the page shows its app-only parts without this class
     ('<link rel="stylesheet" href="/ui/sound.css">',
      '<meta name="robots" content="noindex,nofollow">\n<link rel="stylesheet" href="/ui/sound.css">\n<link rel="stylesheet" href="/ui/readonly.css">'),
     ('<script src="/ui/shelf-bandcamp.js"></script>\n', ''),                      # the cart helper: not shared

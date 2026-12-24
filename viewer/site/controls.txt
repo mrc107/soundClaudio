@@ -3,9 +3,11 @@
 <script src="/ui/shelf-digital.js
 <script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
+data-ccol
 data-clear
 data-clearall
 data-close
+data-cmenu
 data-col
 data-csort
 data-cube
@@ -20,6 +22,7 @@ data-fq
 data-ftext
 data-fv
 data-i
+data-incrate
 data-k
 data-menu
 data-mode
@@ -54,6 +57,7 @@ data-view
 id="actv
 id="bar2
 id="bcbtn
+id="bpmn
 id="cbody
 id="chips
 id="cq

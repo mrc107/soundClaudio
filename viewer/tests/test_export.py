@@ -268,6 +268,7 @@ class Page(unittest.TestCase):
         html, script = page.make((page.UI / "shelves.html").read_text(encoding="utf-8"))
         for gone in ('src="/ui/shelf-bandcamp', 'src="/ui/shelf-digital', "<script>", "onerror"): self.assertNotIn(gone, html + script)
         for gone in ("BPM source\", 1", '"Digital"', "/shelves/art"): self.assertNotIn(gone, script)
+        self.assertIn('<body class="sc-base shared">', html)
         self.assertLess(html.index("/ui/readonly.js"), html.index("/ui/shelves.js"))
         css = (page.HERE / "site/readonly.css").read_text()
         for ctl in ("#dgbox", "#srcbox", 'data-facet="tag"', "#undo", "#editlink", "#bcbtn", "#mv", "[data-move]", "[data-print]"): self.assertIn(ctl, css)

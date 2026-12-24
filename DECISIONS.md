@@ -141,3 +141,8 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **Decided:** Releases and Tracks show filters at the far left, then the covers (they grow in the middle while scrolling, like the Dock), then the table with **Date added** and narrower columns. Filters and covers hide with a button. A click opens a player bar at the bottom, not a second table.
 - **Crates stays as it was**, side panel included; only its covers got the same effect, and its player is in the bottom bar.
 - **Both** the app and the shared website, on Mac, Windows and iPhone.
+
+## 2026-12-24: Shelves details, after the new layout (Marco)
+- **App and shared site:** every table row links to its Discogs release; the crate code in a row opens that release in its crate; on phones a whole shelf fits the width (pinch to zoom).
+- **App only:** tighter tables with a Columns menu, Cat# and Genre columns; in an open crate the BPM filter sits in the bottom panel beside each track's own BPM, not in the Releases table (which only had an average).
+- **How:** the shared page has the class `shared` on `<body>`; the app-only parts check for it.
