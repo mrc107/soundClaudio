@@ -21,4 +21,4 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 `HANDOFF*.md` are git-ignored in this repo on purpose, so they exist on this Mac only. `START-HERE.md`, `CLAUDE.md`, `DECISIONS.md` are tracked.
 
 ## Keeping it short
-When a session ends: add or replace ONE handoff note, change its row here, and add one dated line to CLAUDE.md. Do not add a second index.
+When a session ends: add or replace ONE handoff note, change its row here, and add one dated line to CLAUDE.md (when its "Current state" list passes about 6 entries, move the oldest to `docs/state-log.md`). Do not add a second index.
