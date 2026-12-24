@@ -9,6 +9,7 @@ Parent of three products, plus (planned) the hub website:
 Spelling: always with a C (soundClaudio, labClaudio, trackClaudio, crateClaudio).
 
 ## Read at the start of every session
+0. `START-HERE.md`: the one-page index of every note below (which to read for which job, which are history).
 1. `DECISIONS.md`: what was decided and why. It wins over older notes.
 2. `HANDOFF-next-session.md` (2026-12-24: merges the iphone and main sessions, start here) and `HANDOFF-iphone-session.md` (2026-12-24, details: phone page, QR scan page, restyle) and `HANDOFF-posizione-session.md` (task list §4, open questions §5).
 2b. `HANDOFF-2026-12-24-main.md`: what the main session did 2026-12-22 to 12-24 (claudiOrg digital + Bandcamp, tracker deploy @20, v0.2.0 candidate, design decisions, open items).

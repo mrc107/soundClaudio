@@ -1,0 +1,24 @@
+# START HERE: index of the notes (soundClaudio)
+
+One page to open first. It says which note to read, in which order, and which are only history.
+Last checked 2026-12-24 against the files' dates and first lines (**confirmed**); "status" is my reading of each note (**inferred**).
+
+## Read in this order
+1. `CLAUDE.md`: rules and the dated "Current state" list (the newest line is at the bottom).
+2. `DECISIONS.md`: what was decided and why. It wins over every older note.
+3. The note for what you are about to do (table below).
+
+## Which note for which job
+| Job | Read | Status |
+|---|---|---|
+| Tracker migration (Apps Script -> Python), steps 4-6, what is left | `HANDOFF-2026-12-24-totali.md`, then `migration.md` (19-step plan, untracked) | **current** |
+| Claudiorg digital column, Bandcamp cart, tracker deploy @20, v0.2.0 candidate | `HANDOFF-2026-12-24-main.md` | current for those topics |
+| Phone page, QR scan page (worker `djadmin-scan` not deployed), website restyle | `HANDOFF-iphone-session.md` | current for those topics |
+| Merge of the two sessions above, first look at everything | `HANDOFF-next-session.md` | older summary (02:10); superseded by the two notes above where they differ |
+| Folder move and rename of 2026-12-18 (repos, venvs, LaunchAgent) | `HANDOFF-posizione-session.md`, `HANDOFF.md` | **history**: the move is done; read only to understand paths and 100x risks |
+
+## Files that are local only
+`HANDOFF*.md` are git-ignored in this repo on purpose, so they exist on this Mac only. `START-HERE.md`, `CLAUDE.md`, `DECISIONS.md` are tracked.
+
+## Keeping it short
+When a session ends: add or replace ONE handoff note, change its row here, and add one dated line to CLAUDE.md. Do not add a second index.
