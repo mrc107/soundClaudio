@@ -11,6 +11,7 @@ Spelling: always with a C (soundClaudio, labClaudio, trackClaudio, crateClaudio)
 ## Read at the start of every session
 1. `DECISIONS.md`: what was decided and why. It wins over older notes.
 2. `HANDOFF-next-session.md` (2026-12-24: merges the iphone and main sessions, start here) and `HANDOFF-iphone-session.md` (2026-12-24, details: phone page, QR scan page, restyle) and `HANDOFF-posizione-session.md` (task list §4, open questions §5).
+2b. `HANDOFF-2026-12-24-main.md`: what the main session did 2026-12-22 to 12-24 (claudiOrg digital + Bandcamp, tracker deploy @20, v0.2.0 candidate, design decisions, open items).
 3. `HANDOFF.md`: facts and file:line paths for the move, 100x risks, agent scores.
 4. For labels work: `~/Documents/labels/HANDOFF.md` and `~/Documents/labels/CLAUDE.md`.
 
@@ -112,3 +113,9 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - Phone page (Inbox): 48px buttons, manifest + icons, draft-only orders on touch (`api_act(..., draftOnly)` needs `deploy-tracker` to take effect).
   - **QR scan pages are NOT live.** Code is done (labClaudio `scan_page.py`, `scan_push.py`, `qr_labels.py`; hub `worker/scan.mjs`, `worker/scan-entry.mjs`, `wrangler.scan.jsonc`), but the public worker `djadmin-scan` is not deployed: needs `npx wrangler deploy -c wrangler.scan.jsonc`, `SCAN_PUSH_KEY` secret on it (Keychain `soundclaudio-scan-push-key`), then `[scan] base_url` in labclaudio.toml. KV `scan` (e66fbe59...) exists. The old `SCAN_PUSH_KEY` secret on `djadmin` is unused and can be deleted.
   - labClaudio main has 7 unpushed commits from another session (tracker pages/sync); the hub pointer stays at `b8502b1`.
+- 2026-12-24: **main session stretch closed (details in `HANDOFF-2026-12-24-main.md`).**
+  - labClaudio-dev main has claudiOrg + digital column + Bandcamp cart (merge `04e82b1`); the labels service runs 0.2.0 again (a labClaudio app of the macOS account `test` had held port 8766; it crash-looped 3,768 times).
+  - Apps Script tracker deployed: version @20 on the LIVE deployment `AKfycbwVvP...` (the one the worker calls). `deploy-tracker` in `~/.zshrc` was pointing at another deployment and now matches.
+  - Python tracker (`labClaudio/tracker/`, 511 tests) is built by another session; not yet run against the real Sheet or mailbox. Next: CSV dry-run import, IMAP app password, then the switch (Apps Script stays as the safety copy).
+  - v0.2.0 zips are built but NOT published; rebuild from main and publish from ONE session only, with Marco's yes.
+  - Open design decision: three section colours (DESIGN.md) vs the single purple accent of the 12-22 website restyle.
