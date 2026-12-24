@@ -185,6 +185,7 @@ class Finder:
         self.failed = False
         self.api = A.Api(Store(db))
         self.api.discogs, self.api.clips, self.api.fetch = self.watch(L.tracker_discogs), self.watch(L.clips_for), self.watch(self.api.fetch)
+        self.api.bandcamp_player = self.watch(L.bandcamp_page_player)             # raises when Bandcamp did not answer
 
     def watch(self, fn):
         def call(*a, **kw):
@@ -203,6 +204,13 @@ class Finder:
         return self.api.api_sources(id), not self.failed
 
 
+def cache_key(r):
+    """Name of a card's saved answer. Bandcamp cards have their own mark: answers saved before the page player existed said "nothing" for all of them."""
+    host = (urlsplit(str(r["url"] or "")).hostname or "").lower()
+    mark = ["page player 1"] if host == "bandcamp.com" or host.endswith(".bandcamp.com") else []
+    return hashlib.sha256("\n".join([str(r[k] or "") for k in ("id", "url", "title", "mp3s", "deejay_mp3s")] + mark).encode()).hexdigest()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--apply", action="store_true", help="look for previews and write the file (default: only count)")
@@ -219,7 +227,7 @@ def main(argv=None):
         con.close()
         cache_file = HERE / "dist-news.cache.json"
         cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.is_file() else {}
-        key = lambda r: hashlib.sha256("\n".join(str(r[k] or "") for k in ("id", "url", "title", "mp3s", "deejay_mp3s")).encode()).hexdigest()
+        key = cache_key
         todo = [r for r in rows if key(r) not in cache][:a.limit]
         print("News cards: %d | previews still to look up: %d" % (len(rows), len(todo)), flush=True)
         if not a.apply:

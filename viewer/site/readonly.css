@@ -9,7 +9,11 @@ html.may-news:not(.may-collection) .sc-nav .sc-tab:not([data-section="shops"]),
 .ctools .segc,#cw th.tk,#cw td.tk,
 #dgbox,#srcbox,details[data-facet="tag"],
 /* Collection */
-#tray,[data-editbpm],[data-go],[data-mode],table.coll .k-pick,table.coll td:has(>[data-pick]),
+#tray,[data-editbpm],[data-go],.tools [data-mode],table.coll .k-pick,table.coll td:has(>[data-pick]),
 /* New releases */
-.card .acts,#sendmode,#undoLast,#syncPanel,#nmPanel,.views a:not(#vInbox),
+.card .acts [data-a],#sendmode,#undoLast,#syncPanel,#nmPanel,.views a:not(#vInbox),
 [data-f="wishlist"],[data-f="bin"],[data-f="done"]{display:none!important}
+/* no print queue: the covers take the whole width. News on a phone: the play button sits beside the record, not on a line of its own */
+body.shared .wrap{grid-template-columns:minmax(0,1fr)}
+body.shared .wrap .side{display:none}
+@media(max-width:700px){body.shared .card{grid-template-columns:56px minmax(0,1fr) auto}body.shared .card .acts{grid-column:auto}}

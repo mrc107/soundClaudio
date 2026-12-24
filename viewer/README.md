@@ -27,13 +27,17 @@ Not mirrored, because they only edit or are private: Print, Settings, Orders, De
 
 After a wanted change in the app's page, check that no new control edits data, then save the list of controls: `python3 viewer/page.py --save-controls`.
 
+The music goes on when a visitor changes page: the page that started it stays, and the next pages open in a frame inside it (`player.js`). So every page has
+the same security rules (`worker/viewer.mjs`): pictures and sound from any https address, players only from Bandcamp, YouTube and SoundCloud, frames only by the site itself.
+Because of that, the start page and Collection may also load cover pictures from the shops (Marco, 2026-12-24).
+
 ## Files
 | Path | What |
 |---|---|
 | `viewer/export.py` | builds `dist/`; dry run by default, `--write` to build |
 | `viewer/news.py` | collects the news cards and their players into `dist-news.json` (git-ignored) |
 | `viewer/page.py` | makes the shared pages from the app's pages |
-| `viewer/site/` | `readonly.js`, `readonly.css` and the start page `home.*`: the only page files of our own |
+| `viewer/site/` | `readonly.js` and `readonly.css`: the only page files of our own; `controls*.txt`: the lists of buttons |
 | `download/` | the page `/get`: `page.html`, its look and script, and `getpage.py`, which turns the README into it |
 | `viewer/fetch_links.py` | fills missing player links and covers through labClaudio; dry run by default, `--apply --limit N` |
 | `viewer/preview.py` | shows `dist/` on 127.0.0.1 only, no login, never deployed |
@@ -46,13 +50,14 @@ After a wanted change in the app's page, check that no new control edits data, t
      "cubes":   [{"code": "A1.1", "unit": "A", "col": 1, "row": 1, "sections": ["Dub techno 1/2"]}],
      "records": [{"id": "34216906", "artist": "", "title": "", "label": "", "catno": "", "year": "2023", "country": "DK",
                   "styles": ["Deep House"], "genres": ["Electronic"], "cube": "A1.1", "section": "Dub techno 1/2", "added": "2025-06-08", "place": 1, "cover": true,
-                  "bandcamp": "1234567890", "videos": [{"id": "dQw4w9WgXcQ", "title": ""}],
+                  "rpm": "45", "bandcamp": "1234567890", "videos": [{"id": "dQw4w9WgXcQ", "title": ""}],
                   "tracks": [{"pos": "A1", "title": "", "artist": "", "bpm": 128}]}]}
 
 - `id` is the public Discogs release number. `place` is the position in the crate, from 1. Records without a crate have cube "" and place 0: they show only on the Collection page.
 - These are the ONLY keys; any other key stops the export.
 - `added` is the date the record was added (Marco, 2026-12-24: friends may see it), or empty.
-- Never exported: label-PDF state, BPM source, the Rekordbox column, file paths, orders, prices, tokens.
+- `rpm` is the speed printed on the record: "33", "45", "33/45" or empty. The filter "45s at 33" needs it.
+- Never exported: good pairings (What next? works without them here), label-PDF state, BPM source, the Rekordbox column, file paths, orders, prices, tokens.
 
 ## Contract: `dist/data/news.json`
 Cards that are open or on the wishlist, with only the keys in `news.py` `CARD_KEYS`. Never: mail text, subject, link to the mail, notes, choices

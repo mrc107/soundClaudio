@@ -19,7 +19,7 @@ ALBUM_RE = re.compile(r"album=([0-9]+)")
 CUBE_KEYS = {"code": str, "unit": str, "col": int, "row": int, "sections": list}
 REC_KEYS = ["id", "artist", "title", "label", "catno", "year", "country", "styles", "genres", "cube", "section", "added",
             "place", "cover",
-            "bandcamp", "videos", "tracks"]
+            "rpm", "bandcamp", "videos", "tracks"]
 VIDEO_KEYS = ["id", "title"]
 TRACK_KEYS = ["pos", "title", "artist", "bpm"]
 TOP_KEYS = ["version", "generated", "cubes", "records"]
@@ -104,6 +104,7 @@ def build_record(src, cube, place, clips, has_cover):
         "added": day(src.get("added")),
         "place": place,
         "cover": bool(has_cover),
+        "rpm": text(src.get("rpm")),
         "bandcamp": bandcamp,
         "videos": videos,
         "tracks": [build_track(t) for t in src.get("tracks") or [] if isinstance(t, dict)],
@@ -206,7 +207,7 @@ def validate(data):
     for n, r in enumerate(_list(data["records"], "records")):
         p = "records[%d]" % n
         _keys(r, REC_KEYS, p)
-        for k in ("id", "artist", "title", "label", "catno", "year", "country", "cube", "section", "bandcamp"):
+        for k in ("id", "artist", "title", "label", "catno", "year", "country", "cube", "section", "rpm", "bandcamp"):
             _str(r[k], p + "." + k)
         if not ID_RE.match(r["id"]):
             _fail(p + ".id", "not digits")

@@ -41,9 +41,8 @@ async function setup() {
   return { sign, call, good, assetCalls };
 }
 
-const CSP_PARTS = ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self'", "font-src 'self'", "connect-src 'self'",
-  'frame-src https://bandcamp.com https://www.youtube-nocookie.com', "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"];
-const CSP_NEWS_PARTS = CSP_PARTS.map(x => x === "img-src 'self'" ? "img-src 'self' https:" : x.startsWith('frame-src') ? x + ' https://www.youtube.com https://w.soundcloud.com; media-src https:' : x);
+const CSP_PARTS = ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' https:", "font-src 'self'", "connect-src 'self'",
+  "frame-src 'self' https://bandcamp.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com", 'media-src https:', "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"];
 function assertSecure(r, label, parts = CSP_PARTS) {
   const h = r.headers;
   assert.ok(h.get('Cache-Control'), label + ' cache-control');
@@ -202,16 +201,16 @@ test('worker: the news switch opens New releases, the collection switch does not
   const news = ['/news', '/news/', '/data/news.json', '/ui/tracker/tracker.js'], coll = ['/collection', '/shelves', '/data/collection.json', '/covers/1.jpg'];
   for (const u of news) {
     const no = await call(anna, { url: 'https://v.example' + u }); assert.equal(no.status, 403, u); assertSecure(no, u);
-    const yes = await call(bob, { url: 'https://v.example' + u }); assert.equal(yes.status, 200, u); assertSecure(yes, u, CSP_NEWS_PARTS);
+    const yes = await call(bob, { url: 'https://v.example' + u }); assert.equal(yes.status, 200, u); assertSecure(yes, u);
   }
   for (const u of coll) {
     assert.equal((await call(anna, { url: 'https://v.example' + u })).status, 200, u);
     assert.equal((await call(bob, { url: 'https://v.example' + u })).status, 403, u);
   }
   for (const t of [anna, bob]) assert.equal((await call(t, { url: 'https://v.example/ui/sound.css' })).status, 200);
-  assert.equal((await call(bob)).status, 200);                                        // the start page is for both
+  const start = await call(bob); assert.equal(start.status, 302); assert.equal(start.headers.get('Location'), '/news');      // the start page is about the collection
   const old = await call(bob, { url: 'https://v.example/tracker' });
-  assert.equal(old.status, 302); assert.equal(old.headers.get('Location'), '/news'); assertSecure(old, 'old address', CSP_PARTS);
+  assert.equal(old.status, 302); assert.equal(old.headers.get('Location'), '/news'); assertSecure(old, 'old address');
   assert.equal((await call(anna, { url: 'https://v.example/tracker' })).status, 403);
   assert.deepEqual(await (await call(anna, { url: 'https://v.example/data/switches.json' })).json(), ['collection']);
   assert.deepEqual(await (await call(bob, { url: 'https://v.example/data/switches.json' })).json(), ['news']);
@@ -225,7 +224,7 @@ test('worker: /get is open to everyone, and nothing else is, however it is spell
   const { call, assetCalls } = await setup();
   for (const u of ['/get', '/get/', '/get/download.js', '/get/ui/sound.css']) {
     const r = await call(null, { url: 'https://v.example' + u, e: { FRIENDS: '' } });
-    assert.equal(r.status, 200, u); assert.match(r.headers.get('Content-Security-Policy'), /connect-src https:\/\/api\.github\.com;/); assert.match(r.headers.get('Content-Security-Policy'), /script-src 'self'/);
+    assert.equal(r.status, 200, u); assert.match(r.headers.get('Content-Security-Policy'), /connect-src https:\/\/api\.github\.com;/); assert.match(r.headers.get('Content-Security-Policy'), /script-src 'self'/); assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'self'/);
   }
   assetCalls.length = 0;
   for (const u of ['/', '/home', '/news', '/collection', '/ui/sound.css', '/data/collection.json', '/get.html', '/getx', '/get/../data/news.json', '/get/%2e%2e/data/news.json', '/get/..%2fdata/news.json',

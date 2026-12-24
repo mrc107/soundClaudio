@@ -216,7 +216,7 @@ class Cli(unittest.TestCase):
     def test_changed_app_page_stops_and_leaves_nothing(self):
         ui = self.tmp / "ui"; ui.mkdir()
         (ui / "tracker").mkdir()
-        for n in page.AS_IS + ["shell.js"] + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
+        for n in page.AS_IS + [n for n, _ in page.SHARED] + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
         f = ui / "shelves.html"; f.write_text(f.read_text().replace("Date added", "Bought on"))
         self.assertEqual(run(self.tmp, "--write", "--ui", str(ui)), 1)
         self.assertFalse((self.tmp / "dist").exists())
@@ -287,9 +287,14 @@ class Page(unittest.TestCase):
         self.assertIn('name: "News", href: "/news"', shell); self.assertNotIn('"Shops"', shell)
         html, script = self.make(page.TRACKER)
         self.assertIn('href="/news"', html); self.assertNotIn("'/tracker'", script)
-        home = (page.HERE / "site/home.html").read_text(encoding="utf-8")
-        for a in ("/collection", "/shelves", "/news", "/get"): self.assertIn('href="%s"' % a, home)
-        self.assertNotRegex(home, r"<script(?![^>]*\ssrc=)")
+        search = page.swap((page.UI / "search.js").read_text(encoding="utf-8"), page.SEARCH, "search")
+        self.assertIn('href="/news?card=', search); self.assertNotIn('"/tracker?', search)
+
+    def test_the_start_page_is_the_apps_own(self):
+        _, script = self.make(page.COLLECTION)
+        self.assertIn("Marco's records", script); self.assertIn('href="/get"', script)
+        self.assertNotIn('"/tracker', script.split("function homePage", 1)[1].split("\nfunction ", 1)[0])
+        self.assertIn('location.pathname === "/" ? "" : "collection"', script)
 
     def test_shelves(self):
         html, script = self.make(page.SHELVES)
@@ -302,7 +307,7 @@ class Page(unittest.TestCase):
     def test_collection_has_no_label_status_or_queue(self):
         _, script = self.make(page.COLLECTION)
         self.assertNotIn('"Label status"', script)
-        self.assertNotIn("  loadQueue();\n  if (p", script)
+        self.assertNotIn("  loadQueue(); S.cview", script)
 
     def test_new_releases_cannot_act(self):
         _, script = self.make(page.TRACKER)
@@ -319,6 +324,13 @@ def link_row(**kw):
 def news_file(cards): return {"version": 1, "generated": "2026-12-24", "cards": cards}
 
 class News(unittest.TestCase):
+    def test_bandcamp_answers_from_before_the_page_player_are_asked_again(self):
+        row = {"id": "L1", "url": "https://shop.example/1", "title": "A", "mp3s": "", "deejay_mp3s": None}
+        old = lambda r: __import__("hashlib").sha256("\n".join(str(r[k] or "") for k in ("id", "url", "title", "mp3s", "deejay_mp3s")).encode()).hexdigest()
+        self.assertEqual(news.cache_key(row), old(row))                              # every other shop keeps its saved answer
+        for u in ("https://x.bandcamp.com/album/y", "https://bandcamp.com/album/y"): self.assertNotEqual(news.cache_key(dict(row, url=u)), old(dict(row, url=u)))
+        self.assertEqual(news.cache_key(dict(row, url="https://notbandcamp.com/a")), old(dict(row, url="https://notbandcamp.com/a")))
+
     def test_only_the_agreed_fields(self):
         c = news.card(link_row(), [{"src": "shop", "tracks": [{"title": "One", "mp3": "https://shop.example/1.mp3", "dur": 61.4, "x": "y"}], "secret": 1}])
         news.validate(news_file([c]))

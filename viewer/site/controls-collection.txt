@@ -1,14 +1,31 @@
+<script src="/ui/covers.js
+<script src="/ui/player.js
+<script src="/ui/records.js
+<script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
 <script src="/ui/tap.js
+<script src="/ui/tracker/api.js
 data-arrmake
+data-bclear
+data-bmode
+data-brange
 data-clear
 data-clearq
 data-collect
 data-css
 data-current
+data-cview
 data-drop
 data-ed
+data-ed-back
+data-ed-double
+data-ed-half
+data-ed-make
+data-ed-reload
+data-ed-rescan
+data-ed-retap
 data-editbpm
+data-editbpm-arr
 data-fix
 data-fixtyped
 data-go
@@ -17,22 +34,25 @@ data-keep
 data-lk
 data-lvid
 data-make
+data-make-print
 data-manual
 data-micmode
 data-mode
 data-more
+data-need
 data-next
 data-nocollect
 data-pick
-data-pmode
+data-play
 data-print
-data-pvid
 data-rec
 data-recrest
 data-rerec
 data-retry
 data-review
+data-rid
 data-row
+data-showmore
 data-skipbpm
 data-skiptrack
 data-sort
@@ -49,15 +69,24 @@ data-tapsave
 data-tapx
 data-theme
 data-use
-data-warn
+data-warn-cancel
+data-warn-keep
+data-warn-use
+id="bpmbox
+id="bq
 id="coll
 id="collprog
 id="dev
 id="fixv
+id="flick
 id="flowback
 id="gbody
 id="guidebox
 id="h-coll
+id="h-last
+id="h-left
+id="h-shops
+id="home-title
 id="info
 id="listen
 id="lvl
@@ -65,10 +94,6 @@ id="main
 id="manual
 id="notes
 id="panel
-id="players
-id="plist
-id="pnote
-id="q
 id="rcmsg
 id="ring
 id="root

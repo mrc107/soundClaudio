@@ -1,8 +1,13 @@
+<script src="/ui/player.js
+<script src="/ui/records.js
 <script src="/ui/shelf-bandcamp.js
 <script src="/ui/shelf-digital-ui.js
 <script src="/ui/shelf-digital.js
 <script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
+<script src="/ui/what-next.js
+data-bmode
+data-brng
 data-ccol
 data-clear
 data-clearall
@@ -32,7 +37,6 @@ data-mvclose
 data-mvgo
 data-mvview
 data-pane
-data-pclose
 data-print
 data-reset
 data-ri
@@ -49,19 +53,22 @@ data-sortsel
 data-target
 data-tf
 data-tick
+data-unbpm
 data-unit
 data-unyear
 data-v
-data-vid
 data-view
 id="actv
 id="bar2
 id="bcbtn
+id="bmode
 id="bpmn
+id="brng
 id="cbody
 id="chips
 id="cq
 id="crate
+id="cratebar
 id="cratesonly
 id="ctools
 id="cw
@@ -81,8 +88,8 @@ id="mvmsg
 id="mvpick
 id="mvprev
 id="mvq
-id="player
 id="q
+id="reachh
 id="setuph
 id="srcbox
 id="stack
@@ -97,5 +104,6 @@ id="tside
 id="tsrc
 id="tw
 id="undo
+id="wn
 id="ymax
 id="ymin

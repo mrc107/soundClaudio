@@ -4,6 +4,8 @@
   "use strict";
   const BC = id => `https://bandcamp.com/EmbeddedPlayer/album=${id}/size=large/bgcol=ffffff/linkcol=d9482b/artwork=none/tracklist=true/transparent=true/`;
 
+  const coverOf = r => r.cover ? "/covers/" + r.id + ".jpg" : "";
+
   /** The published copy -> the shape of labClaudio's GET /shelves/data. Crates list their records in shelf order. */
   function shelvesData(d) {
     if (!d || d.version !== 1 || !Array.isArray(d.records) || !Array.isArray(d.cubes)) throw new Error("the collection file is not readable");
@@ -11,7 +13,7 @@
     for (const r of d.records.slice().sort((a, b) => a.place - b.place)) {
       if (!r.cube) continue;                                          // no crate yet: only on the Collection page
       releases[r.id] = {id: r.id, cube: r.cube, artist: r.artist, release: r.title, label: r.label, catno: r.catno, year: r.year, country: r.country,
-        styles: r.styles.join("; "), genres: r.genres.join("; "), section: r.section, added: r.added, order: r.place, cover: r.cover,
+        styles: r.styles.join("; "), genres: r.genres.join("; "), section: r.section, added: r.added, order: r.place, cover: coverOf(r), rpm: r.rpm || "",
         tracks: r.tracks.map(t => ({pos: t.pos, track: t.title, artist: t.artist, bpm: t.bpm == null ? "" : String(t.bpm), source: ""}))};
       if (ids.has(r.cube)) ids.get(r.cube).push(r.id);
       const k = r.cube + "\n" + r.section; count.set(k, (count.get(k) || 0) + 1);
@@ -27,9 +29,9 @@
   function collectionData(d) {
     shelvesData(d);                                                   // the same check that the file is readable
     const items = d.records.map((r, i) => {
-      const n = r.tracks.filter(t => t.bpm != null).length;
+      const b = r.tracks.map(t => t.bpm).filter(x => x != null), n = b.length;
       return {id: r.id, added: r.added, artist: r.artist, title: r.title, label: r.label, catno: r.catno, year: r.year, shelf: r.cube, order: r.cube ? i : 1e9,
-        cover: r.cover, recorded: r.tracks.length > 0, tracks: r.tracks.length, with_bpm: n, best: n > 0 && n === r.tracks.length, worst: null, store: "none"};
+        cover: coverOf(r), rpm: r.rpm || "", lo: n ? Math.min(...b) : null, hi: n ? Math.max(...b) : null, cube: r.cube, recorded: r.tracks.length > 0, tracks: r.tracks.length, with_bpm: n, best: n > 0 && n === r.tracks.length, worst: null, store: "none"};
     });
     return {state: "ready", error: "", total: items.length, items, fetched_at: Date.parse(d.generated + "T00:00:00") / 1000};
   }
@@ -66,6 +68,7 @@
       if (options && options.method && options.method !== "GET") return answer({error: "This is a read-only copy."}, 405);
       if (u.pathname === "/shelves/data") return answer(shelvesData(await data()), 200);
       if (u.pathname === "/shelves/clips") return answer(clips(await data(), u.searchParams.get("id")), 200);
+      if (u.pathname === "/pairings") return answer({pairs: []}, 200);          // good pairings stay on the owner's Mac
       if (u.pathname === "/api/collection/all") return answer(collectionData(await data()), 200);
       if (u.pathname === "/api/collection") { const c = collectionData(await data()); return answer({page: 1, pages: 1, total: c.total, items: c.items}, 200); }
       return answer({error: "Not part of the shared copy."}, 404);

@@ -1,0 +1,28 @@
+<script src="/ui/player.js
+<script src="/ui/shell.js
+data-bpm
+data-css
+data-current
+data-fk
+data-fki
+data-fkplay
+data-i
+data-id
+data-pick
+data-play
+data-rid
+data-section
+data-sp
+data-vid
+data-wn-act
+data-wn-details
+data-wn-filter
+data-wn-id
+data-wn-others
+data-wn-pos
+data-wn-results
+data-wn-row
+data-wn-search
+data-wn-style
+id="wn-q
+id="wn-res

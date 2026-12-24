@@ -118,6 +118,7 @@ These are the tabs of the Mac app. **Version 0.3.1 still has the old names**, sh
 - Describe your shelves once: how many, their shape, and how many records fit in a crate. The app proposes a place for everything.
 - See it as **Crates** (a map), **Releases** or **Tracks**.
 - Filter, for example tracks between 88 and 92 BPM, and move those records to another crate together. Nothing moves until you confirm, and you can undo the last move.
+- **What next?** Pick a track and see which of your records mix with it, by tempo (also 45s played at 33) and style. Mark good pairings and they come first.
 - [Full Shelves guide](https://github.com/mrc107/labclaudio/blob/main/docs/claudiorg.md)
 
 ### Shops: follow new releases and orders

@@ -6,11 +6,12 @@ import { accessProblem } from './index.mjs';
 const PAGE_CACHE = 'private, no-cache';
 const COVER_CACHE = 'private, max-age=86400';
 // Styles may be inline because labClaudio's Shelves page uses style attributes; scripts may not.
+// Every page can be the one that plays the music (player.js): the others then open in a frame inside it. So all pages have the same rules for
+// pictures (shop covers), sound files and players, and may be framed by this site itself, never by another one.
 const csp = (img, frames, media) => `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src ${img}; font-src 'self'; connect-src 'self'; ` +
-  `frame-src ${frames};${media} base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
-const CSP = csp("'self'", 'https://bandcamp.com https://www.youtube-nocookie.com', '');
-// New releases: covers and clips come straight from many shops, so pictures and sound may be loaded from any https address. Scripts still may not.
-const CSP_NEWS = csp("'self' https:", 'https://bandcamp.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com', ' media-src https:;');
+  `frame-src ${frames};${media} base-uri 'none'; form-action 'none'; frame-ancestors 'self'`;
+// Pictures and clips come straight from many shops, so they may be loaded from any https address. Scripts still may not.
+const CSP = csp("'self' https:", "'self' https://bandcamp.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com", ' media-src https:;');
 // The public page: it asks GitHub which release is the newest.
 const CSP_GET = csp("'self'", "'none'", '').replace("connect-src 'self'", 'connect-src https://api.github.com');
 const PUBLIC = /^\/get(\/(ui\/)?[a-z]+\.(css|js|svg))?$/;                     // exactly /get and its own few files; everything else needs the login
@@ -72,7 +73,8 @@ export async function handle(request, env, fetchImpl = fetch) {
 
   const url = new URL(request.url);
   url.pathname = url.pathname.replace(/^\/(collection|shelves|news|tracker)\/$/, '/$1');
-  if (url.pathname === '/') url.pathname = '/home';                          // the start page: it shows only the doors this person can open
+  if (url.pathname === '/' && !has('collection')) return text('Moved to /news', 302, { Location: '/news' });      // the start page is about the collection
+  if (url.pathname === '/') url.pathname = '/home';
   // Our files have plain names. Anything else (%2E, //, \\) is refused, so an address cannot be spelled in a way that slips past the switch below.
   if (!/^(\/[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)*)+$/.test(url.pathname)) return text('Not found.', 404);
   if (url.pathname === '/data/switches.json') {                            // so the page shows only the tabs this person can open
@@ -84,7 +86,7 @@ export async function handle(request, env, fetchImpl = fetch) {
   if (url.pathname === '/tracker') return text('Moved to /news', 302, { Location: '/news' });      // the old address
   const res = await env.ASSETS.fetch(new Request(url, request));
   const isCover = url.pathname.startsWith('/covers/') && res.status === 200;
-  const headers = secure(new Headers(res.headers), isCover ? COVER_CACHE : PAGE_CACHE, news ? CSP_NEWS : CSP);
+  const headers = secure(new Headers(res.headers), isCover ? COVER_CACHE : PAGE_CACHE);
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 

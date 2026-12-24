@@ -176,3 +176,14 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - Marco shares the link with a few friends, but anyone who has it can read Collection, Shelves and News. News has Claudio's OK (Marco, 2026-12-24).
 - The site stays read-only, and search engines are asked not to list it.
 - **Email-code login is not needed for now.** Its open points, if the site closes again: the login code is kept behind the `OPEN` switch, and the account's other login rules must be checked first.
+
+## 2026-12-24: New look, stage 1: tidy, cover wall, one player, one search (Marco)
+Chosen from ten prototypes (`docs/design/alternatives/`): first 4A "Tidy" with the cover wall of 4B, then 1A "One desk", and 5A "Tempo map" later as a page of its own.
+- **A click plays, only the tick box selects.** The None / Single / Multiple players in Collection are gone.
+- **The player is independent:** it goes on when you change tab, in the app and on the website. How: `labClaudio/DESIGN.md`, section 5.
+- **Collection has three views:** Covers, Flick (turning sleeves as in a crate) and List.
+- **BPM:** ready-made ranges and a custom one, plus "±8 %" and "45s at 33, ±8 %". 33⅓ instead of 45 is −25.9 %.
+- **What next?** in Shelves: what mixes with a chosen track, by tempo and style. Pairings the DJ marked are highlighted and always come first.
+- **One search box** in the top bar. Collection and News are two separate lists, so nobody takes a record in a shop for one on the shelf.
+- **The public start page may load cover pictures from the shops.** Those shops then see the visitor's address, as they already do on News.
+- **Good pairings are not on the public site** until Marco says so.
