@@ -88,15 +88,15 @@ Before macOS 12 (from 10.13), use the installer `Install-labClaudio-<version>.zi
 
 ## What each tab does
 
-These are the tabs of the Mac app. **Version 0.3.1 still has the old names**, shown in the second column; the new names and some details below come with the next version.
+These are the tabs of the Mac app.
 
-| Tab | In 0.3.1 | What it is for |
-|---|---|---|
-| [Collection](#collection-find-and-hear-your-records) | Labels | Find and hear your records, pick the ones to label |
-| [Print](#print-make-the-labels) | Labels | Fill in missing BPMs and print |
-| [Shelves](#shelves-know-where-each-record-goes) | claudiOrg | Know which crate each record goes in |
-| [Shops](#shops-follow-new-releases-and-orders) | traClaudio | Hear new releases, follow orders and bills |
-| [Settings](#settings) | *Discogs setup…* in the app's menu | Discogs token and label size |
+| Tab | What it is for |
+|---|---|
+| [Collection](#collection-find-and-hear-your-records) | Find and hear your records, pick the ones to label |
+| [Print](#print-make-the-labels) | Fill in missing BPMs and print |
+| [Shelves](#shelves-know-where-each-record-goes) | Know which crate each record goes in |
+| [Shops](#shops-follow-new-releases-and-orders) | Hear new releases, follow orders and bills |
+| [Settings](#settings) | Discogs token and label size |
 
 ### Collection: find and hear your records
 
