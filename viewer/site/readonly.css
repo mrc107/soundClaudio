@@ -1,6 +1,15 @@
 /* The shared copy: hide what edits, prints, buys or selects. The look itself is labClaudio's own. */
+/* navigation: Print and Settings are not shared; the other tabs show when this person may open them */
+.sc-nav .sc-tab[data-section="print"],.sc-nav .sc-tab[data-section="settings"],
+html:not(.may-news) .sc-nav .sc-tab[data-section="shops"]:not([aria-current]),
+html.may-news:not(.may-collection) .sc-nav .sc-tab:not([data-section="shops"]),
+/* Shelves */
 #undo,#editlink,#bcbtn,#mv,
-.sc-nav .sc-tab:not([data-section="shelves"]),
 #bar2,#sumbar,[data-move],[data-print],[data-dsall],[data-dsnone],[data-sall],[data-snone],
 .ctools .segc,#cw th.tk,#cw td.tk,
-#dgbox,#srcbox,details[data-facet="tag"]{display:none!important}
+#dgbox,#srcbox,details[data-facet="tag"],
+/* Collection */
+#tray,[data-editbpm],[data-go],[data-mode],table.coll .k-pick,table.coll td:has(>[data-pick]),
+/* New releases */
+.card .acts,#sendmode,#undoLast,#syncPanel,#nmPanel,.views a:not(#vInbox),
+[data-f="wishlist"],[data-f="bin"],[data-f="done"]{display:none!important}

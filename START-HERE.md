@@ -24,6 +24,7 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 | Install from source, repositories, submodules | `docs/DEVELOPERS.md` | current |
 | How to run, test or publish anything: commands, versions, ports | `docs/RUN.md` | **current** |
 | **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, Marco only |
+| The public download page (newest release + README) | `download/build.py` (top comment), `docs/RUN.md` | built, not published |
 
 ## Files that are local only
 `HANDOFF*.md` are git-ignored in this repo on purpose, so they exist on this Mac only. `START-HERE.md`, `CLAUDE.md`, `DECISIONS.md` are tracked.

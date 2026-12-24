@@ -14,6 +14,8 @@ def make_server(root, port):
             super().__init__(*a, directory=str(root), **kw)
 
         def translate_path(self, path):
+            p = path.split("?")[0]
+            path = {"/": "/collection.html", "/collection": "/collection.html", "/shelves": "/shelves.html", "/tracker": "/tracker.html"}.get(p, path)   # like the worker
             p = Path(super().translate_path(path)).resolve()
             if p != root and root not in p.parents:
                 return str(root / "__nope__")
@@ -23,6 +25,9 @@ def make_server(root, port):
             self.send_error(404)
 
         def do_GET(self):
+            if self.path == "/data/switches.json":           # the worker answers this one: which pages this person may open
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+                self.wfile.write(b'["collection","news"]'); return
             if self.path.split("?")[0].endswith("/") and self.path.split("?")[0] != "/":
                 return self.send_error(404)  # no directory listings
             super().do_GET()

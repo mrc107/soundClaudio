@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-section="collection">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get soundClaudio</title>
+<meta name="description" content="Labels with BPMs, shelves and players for your vinyl collection. Download the Mac app or use the website.">
+<link rel="icon" href="/ui/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/sound.css">
+<link rel="stylesheet" href="/download.css">
+</head>
+<body class="sc-base">
+<header class="sc-nav">
+  <a class="sc-brand" href="/" aria-label="soundClaudio home"><svg aria-hidden="true" focusable="false"><use href="/ui/logo.svg#sc-mark"></use></svg><span>soundClaudio</span></a>
+  <nav class="links" aria-label="On this page"><a href="#download">Download</a><a href="#install-the-mac-app">Install</a><a href="#use-the-website">Website</a><a href="#problems-and-fixes">Help</a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="top">
+    <i class="sc-record lg" aria-hidden="true"></i>
+    <div>
+      <h1 id="top">Your records, labelled and easy to find</h1>
+      <p>Print labels with the BPM of every track, know which crate each record is in, and listen before you pick or buy.</p>
+    </div>
+  </section>
+
+  <section class="card get" id="download" aria-labelledby="get-h">
+    <div class="gethead"><h2 id="get-h">Download the Mac app</h2><span class="pill none" id="version" role="status">Latest version</span></div>
+    <p class="muted">Which Mac do you have? Apple menu &gt; <b>About This Mac</b>.</p>
+    <div class="choices">
+      <a class="btn primary big" id="dl-arm" href="https://github.com/mrc107/labclaudio/releases/latest"><span><b>Apple chip</b><small>M1 or newer, macOS 12 or later</small></span><span class="size num" id="size-arm"></span></a>
+      <a class="btn big" id="dl-intel" href="https://github.com/mrc107/labclaudio/releases/latest"><span><b>Intel</b><small>macOS 12 or later</small></span><span class="size num" id="size-intel"></span></a>
+      <a class="btn big" id="dl-old" href="https://github.com/mrc107/labclaudio/releases/latest"><span><b>Older Mac</b><small>macOS 10.13 to 11, installer</small></span><span class="size num" id="size-old"></span></a>
+    </div>
+    <p class="muted" id="note">These buttons open the download page on GitHub.</p>
+    <p class="muted">Windows or phone? There is no app for those, but you can <a href="#use-the-website">use the website</a> if Marco invited you. <a href="https://github.com/mrc107/labclaudio/releases" rel="noopener">What is new, and older versions</a></p>
+  </section>
+
+  <article class="readme">
+<!--README-->
+  </article>
+</main>
+<script src="/download.js"></script>
+</body>
+</html>

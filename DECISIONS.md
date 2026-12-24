@@ -146,3 +146,31 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 - **App and shared site:** every table row links to its Discogs release; the crate code in a row opens that release in its crate; on phones a whole shelf fits the width (pinch to zoom).
 - **App only:** tighter tables with a Columns menu, Cat# and Genre columns; in an open crate the BPM filter sits in the bottom panel beside each track's own BPM, not in the Releases table (which only had an average).
 - **How:** the shared page has the class `shared` on `<body>`; the app-only parts check for it.
+
+## 2026-12-24: Collection table and the word "Tip" (Marco)
+- **Collection:** small covers; Artist, Title, Record label, Cat# and Year in their own columns; every column sorts. Players sit below the print queue: None, Single or Multiple (at most 5, the latest selected).
+- **New releases:** "Picked for you" is called **Tip** again, with the same star and colour. This replaces the name in `UX-REVIEW.md`.
+- **Mail:** a dropped Gmail connection is reopened and the read is tried once more; changes in Gmail are never retried.
+
+## 2026-12-24: The website mirrors the app, read-only (Marco)
+- `soundclaudio.uovo.cc` shows the app's own Collection, Shelves and New releases pages at the app's own addresses, without the parts that edit, print or buy.
+- **Not mirrored:** Print and Settings (only editing); Orders, Deliveries, Shop bills, Shop settings (private).
+- **New releases has its own switch, `news`.** Someone with only `collection` cannot open the page or its data. Friends get it only after Claudio agrees.
+- **Left out of the news on purpose:** mail text and links to mails, notes, what was ordered, skipped or wished for, private Dropbox clips.
+- The whole collection is online now, also the few records without a crate (before: only records on a shelf).
+
+## 2026-12-24: The README is for users, developers have their own page
+- **Reader:** someone with no technical background, who either got an invitation to the website or wants the app for their own collection.
+- **Order of `README.md`:** what it is, website or app (one table), use the website, install the app, first label, what each tab does, privacy, problems. No Terminal in it.
+- **Moved to `docs/DEVELOPERS.md`:** install from source, repositories, deploys. Nothing was dropped except text that was out of date.
+- **One place per explanation:** the README gives a short version and links to the full guides in the public app repo.
+- **When the next app version is out:** remove the "In 0.3.1" column with the old tab names from `README.md`.
+
+## 2026-12-24: Public download page (Marco)
+- `download/`: one page in the app's look with the buttons for the newest stable release and the README below. Planned address `get.uovo.cc`, without a login.
+- **The buttons are live:** the page asks GitHub for the latest release each time it opens. Drafts and test versions are never offered. If GitHub does not answer, the buttons open its download page.
+- **The README is built in** at every deploy, so `README.md` stays the only copy to edit. After a README change: deploy again.
+
+## 2026-12-24: Email-code login for friends: how (open)
+- The site's login accepts only members of the Cloudflare account, so friends need the emailed one-time code.
+- **That code is a setting for the whole account**, so the login rules of every other site are checked first. Waiting for Marco's OK.

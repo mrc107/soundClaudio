@@ -1,10 +1,12 @@
 # viewer: the read-only collection site
 
 A copy of Marco's collection and shelves that chosen friends can browse and play. Plan: `docs/PLAN-sharing.md`, Stage A.
-**Status 2026-12-24: built and reviewed on the Mac; nothing is committed or online.** The link and cover fetch is still running
-(`fetch_links.py --apply --limit 2000 --pause 1.5`, safe to stop and run again). When it ends: `export.py --write`, then Marco checks the preview.
+**Live since 2026-12-24** at `soundclaudio.uovo.cc`. Three pages with the app's own addresses: `/collection` (also `/`), `/shelves`, `/tracker` (New releases).
 
-After the first deploy, check in a private window that `/`, `/data/collection.json` and one cover all ask for a login, and that the workers.dev address is dead.
+## Publish
+1. `~/Library/"Application Support"/soundClaudio/labClaudio/venvs/arrivals/bin/python viewer/news.py --apply` (news and previews, from a copy of the tracker's database; only new cards are looked up).
+2. `python3 viewer/export.py` (dry run), then `--write`. Check it with `python3 viewer/preview.py`.
+3. `npx wrangler deploy -c wrangler.viewer.jsonc`, then in a private window `/`, `/data/collection.json`, `/data/news.json` and one cover must ask for a login.
 
 ## How it fits together
     labClaudio on the Mac (127.0.0.1:8766, only read) -> export.py -> viewer/dist/ -> (later) wrangler deploy -> worker + login
@@ -14,11 +16,13 @@ After the first deploy, check in a private window that `/`, `/data/collection.js
 - Rollback is `npx wrangler rollback -c wrangler.viewer.jsonc`.
 - `viewer/dist/` is generated and git-ignored: it holds the real collection.
 
-## The page is the app's own Shelves page
-`viewer/page.py` takes `labClaudio/arrivals/ui/shelves.html` at every export, removes the cart and Rekordbox scripts, and changes a few
-exact strings. `readonly.js` answers the page's requests from the published file and refuses everything else; `readonly.css` hides the
-controls that edit, print, buy or select. A change in the app that no longer fits stops the export with a message, so check it after changing
-the Shelves page. (Decided by Marco 2026-12-24: reuse the page, no second design.)
+## The pages are the app's own pages
+`viewer/page.py` takes `shelves.html`, `app.html` (Collection) and `tracker/tracker.html` (New releases) from `labClaudio/arrivals/ui/` at every
+export and changes a few exact strings. `readonly.js` answers the pages' requests from the published files and refuses everything else;
+`readonly.css` hides the controls that edit, print, buy or select. A change in the app that no longer fits stops the export with a message.
+(Decided by Marco 2026-12-24: reuse the pages, no second design; mirror the app without the editable parts.)
+
+Not mirrored, because they only edit or are private: Print, Settings, Orders, Deliveries, Shop bills, Shop settings, "Check for new mail".
 
 After a wanted change in the app's page, check that no new control edits data, then save the list of controls: `python3 viewer/page.py --save-controls`.
 
@@ -26,7 +30,8 @@ After a wanted change in the app's page, check that no new control edits data, t
 | Path | What |
 |---|---|
 | `viewer/export.py` | builds `dist/`; dry run by default, `--write` to build |
-| `viewer/page.py` | makes the shared page from the app's page |
+| `viewer/news.py` | collects the news cards and their players into `dist-news.json` (git-ignored) |
+| `viewer/page.py` | makes the shared pages from the app's pages |
 | `viewer/site/` | `readonly.js`, `readonly.css`: the only page files of our own |
 | `viewer/fetch_links.py` | fills missing player links and covers through labClaudio; dry run by default, `--apply --limit N` |
 | `viewer/preview.py` | shows `dist/` on 127.0.0.1 only, no login, never deployed |
@@ -42,13 +47,18 @@ After a wanted change in the app's page, check that no new control edits data, t
                   "bandcamp": "1234567890", "videos": [{"id": "dQw4w9WgXcQ", "title": ""}],
                   "tracks": [{"pos": "A1", "title": "", "artist": "", "bpm": 128}]}]}
 
-- `id` is the public Discogs release number. `place` is the position in the crate, from 1. Only records on a shelf are exported.
+- `id` is the public Discogs release number. `place` is the position in the crate, from 1. Records without a crate have cube "" and place 0: they show only on the Collection page.
 - These are the ONLY keys; any other key stops the export.
 - `added` is the date the record was added (Marco, 2026-12-24: friends may see it), or empty.
 - Never exported: label-PDF state, BPM source, the Rekordbox column, file paths, orders, prices, tokens.
 
+## Contract: `dist/data/news.json`
+Cards that are open or on the wishlist, with only the keys in `news.py` `CARD_KEYS`. Never: mail text, subject, link to the mail, notes, choices
+(ordered, skipped, wishlist: an open and a wishlist card look the same), shop account, bills. Links lose their tracking and tokens; private share links
+(SoundCloud `/s-…`, Samply, Dropbox) are left out; a price only when it came from the shop's public page. A few titles are still the words of the link in the mail.
+
 ## Contract: worker
 - Env: `TEAM_DOMAIN`, `POLICY_AUD` (Access), `FRIENDS` (a secret, because it holds email addresses):
   `{"friend@example.com": ["collection"], "other@example.com": ["collection", "space", "news"]}`.
-- Only `collection` opens this site. Unknown address, missing switch, missing or broken settings: refused.
+- `collection` opens Collection and Shelves, `news` opens New releases (page, script and data). Unknown address, missing switch, missing or broken settings: refused.
 - Only GET and HEAD. Everything else is 405.

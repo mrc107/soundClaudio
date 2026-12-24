@@ -1,0 +1,24 @@
+/* Only the layout of the download page. Colours, type, buttons and cards come from the app's own sound.css. */
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--paper);font-size:16px;line-height:1.6}
+.sc-nav{align-items:center}
+.links{display:flex;gap:4px 18px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--ink-2);text-decoration:none;font-weight:500;padding:12px 0}.links a:hover{color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+.hero{display:flex;gap:28px;align-items:center;margin-bottom:28px}
+.hero h1{font-size:38px;line-height:1.1}.hero p{font-size:18px;color:var(--ink-2);margin:10px 0 0}
+.get{padding:22px 24px}.get p{margin:8px 0 0}
+.gethead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sc-base .get h2{font-size:22px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0 4px}
+.choices .btn{justify-content:space-between;text-decoration:none;color:var(--ink);text-align:left}.choices .btn.primary{color:var(--sec-ink)}
+.choices small{display:block;font-size:13px;font-weight:400;opacity:.85}.size{font-size:13px;white-space:nowrap}
+main a:not(.btn){color:var(--accent)}
+.readme{margin-top:36px}
+.sc-base .readme h2{font-size:26px;margin:40px 0 10px}.sc-base .readme h3{font:600 19px/1.25 var(--cond);margin:28px 0 6px}
+.readme hr{border:0;border-top:1px solid var(--rule);margin:36px 0 0}
+.readme p,.readme ul,.readme ol{margin:10px 0}.readme li{margin:5px 0}
+.readme .tablewrap{background:var(--stock);border:1px solid var(--rule);border-radius:12px;margin:14px 0}
+.readme .sc-table{font-size:15px}.readme .sc-table td{vertical-align:top}.readme .sc-table th{white-space:normal}
+.readme code{font-size:.88em;background:var(--stock);border:1px solid var(--rule);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+@media(max-width:640px){main{padding:22px 14px 48px}.hero{gap:16px}.hero h1{font-size:28px}.hero p{font-size:16px}.hero .sc-record{--size:84px}.links{gap:0 14px}.readme .sc-table{min-width:520px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

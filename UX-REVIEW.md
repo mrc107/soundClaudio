@@ -65,7 +65,7 @@ This replaces two earlier decisions (nav names traClaudio and claudiOrg). It cov
 | New arrivals (crate) | **To file** | |
 | Bin | **Skipped** | The button is called Skip |
 | Done | **Ordered** | |
-| Tip | **Picked for you** | |
+| Tip | **Tip** (was "Picked for you") | Marco, 2026-12-24; star and colour stay |
 | Label on file / No label yet | **Label made / Not made** | "On file" is office language |
 | Column "Label" | **Record label** | |
 | Unit, cube, crate, section | **Shelf** and **Crate** only | Four words for two things; also drop the second number ("cube 27") |

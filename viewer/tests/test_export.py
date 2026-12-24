@@ -2,7 +2,7 @@ import json, os, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import export, page
+import export, news, page
 
 def rel(i, cube="A1.1", **kw):
     r = {"id": i, "cube": cube, "artist": "Art " + i, "release": "Rel " + i, "label": "Lab", "catno": "C1",
@@ -30,7 +30,7 @@ class Build(unittest.TestCase):
         d = self.b(covers={"111"})
         export.validate(d)
         self.assertEqual(set(d), {"version", "generated", "cubes", "records"})
-        self.assertEqual(len(d["records"]), 3)
+        self.assertEqual(len(d["records"]), 4)
         r = d["records"][0]
         self.assertEqual(r["cover"], True)
         self.assertEqual(r["styles"], ["Deep House", "Dub Techno"])
@@ -44,8 +44,10 @@ class Build(unittest.TestCase):
         for k in ("order", "source", "store"):
             self.assertNotIn('"%s"' % k, s)
 
-    def test_only_records_on_a_shelf(self):
-        self.assertEqual([r["id"] for r in self.b()["records"]], ["111", "222", "333"])     # 444 is owned but not shelved
+    def test_whole_collection_shelved_records_first(self):
+        d = self.b(); export.validate(d)
+        self.assertEqual([(r["id"], r["cube"], r["place"]) for r in d["records"]], [("111", "A1.1", 1), ("222", "A1.1", 2), ("333", "A1.1", 3), ("444", "", 0)])
+        self.assertEqual((d["records"][3]["title"], d["records"][3]["tracks"]), ("CT444", []))     # owned, no crate yet
 
     def test_place_counts_exported_only(self):
         co = coll(("111", "333"))  # 222 not owned
@@ -126,7 +128,8 @@ def fake_env(tmp, covers=("111",)):
 def run(tmp, *args, sh=None, co=None):
     art = tmp / "art" if (tmp / "art").exists() else fake_env(tmp)
     sources = (sh or shelves(), co or coll())
-    argv = ["--art-cache", str(art), "--out", str(tmp / "dist"), *args]
+    nf = tmp / "art/news.json"; nf.write_text(json.dumps(news_file([news.card(link_row(), [])])))
+    argv = ["--art-cache", str(art), "--news", str(nf), "--out", str(tmp / "dist"), *args]
     with mock.patch.object(export, "load_sources", return_value=sources):
         return export.main(argv)
 
@@ -143,8 +146,8 @@ class Cli(unittest.TestCase):
         self.assertEqual(run(self.tmp, "--write"), 0)
         dist = self.tmp / "dist"
         data = json.loads((dist / "data/collection.json").read_text())
-        self.assertEqual(len(data["records"]), 3)
-        self.assertTrue((dist / "index.html").exists())
+        self.assertEqual(len(data["records"]), 4)
+        self.assertTrue(all((dist / n).exists() for n in ("collection.html", "shelves.html", "tracker.html")))
         self.assertTrue((dist / "covers/111.jpg").exists())
         self.assertFalse((dist / "covers/222.jpg").exists())
         self.assertEqual(run(self.tmp, "--write"), 0)
@@ -167,7 +170,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(run(self.tmp, "--write"), 0)
         d = self.tmp / "dist"
         self.assertEqual(sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file()),
-                         sorted(page.OUTPUT + ["data/collection.json", "covers/111.jpg"]))
+                         sorted(page.OUTPUT + ["data/collection.json", "data/news.json", "covers/111.jpg"]))
 
     def test_main_validates_and_checks_sources(self):
         with mock.patch.object(export, "validate", side_effect=export.ExportError("no")):
@@ -212,7 +215,8 @@ class Cli(unittest.TestCase):
 
     def test_changed_app_page_stops_and_leaves_nothing(self):
         ui = self.tmp / "ui"; ui.mkdir()
-        for n in page.AS_IS + ["shelves.html"]: (ui / n).write_bytes((page.UI / n).read_bytes())
+        (ui / "tracker").mkdir()
+        for n in page.AS_IS + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
         f = ui / "shelves.html"; f.write_text(f.read_text().replace("Date added", "Bought on"))
         self.assertEqual(run(self.tmp, "--write", "--ui", str(ui)), 1)
         self.assertFalse((self.tmp / "dist").exists())
@@ -254,24 +258,107 @@ class Fixes(unittest.TestCase):
             self.assertNotEqual(changed, src)
             with self.assertRaises(page.PageError): page.check_controls(changed, saved)
 
-    def test_shelves_tab_opens_the_shared_page(self):
-        with tempfile.TemporaryDirectory() as t:
-            page.build(page.UI, page.HERE / "site", Path(t) / "d")
-            js = (Path(t) / "d/ui/shell.js").read_text()
-            self.assertIn('name: "Shelves", href: "/"', js)
-            self.assertNotIn('href: "/shelves"', js)
+    def test_every_page_checks_its_own_controls(self):
+        for p in page.PAGES:
+            src = (page.UI / p["src"]).read_text(encoding="utf-8")
+            saved = (page.HERE / "site" / p["controls"]).read_text(encoding="utf-8")
+            page.check_controls(src, saved, p["name"])
+            with self.assertRaises(page.PageError): page.check_controls(src + '<button data-delete="1">x</button>', saved, p["name"])
 
 
 class Page(unittest.TestCase):
-    """The shared page is labClaudio's own Shelves page: check the result of the real files."""
-    def test_real_page(self):
-        html, script = page.make((page.UI / "shelves.html").read_text(encoding="utf-8"))
-        for gone in ('src="/ui/shelf-bandcamp', 'src="/ui/shelf-digital', "<script>", "onerror"): self.assertNotIn(gone, html + script)
-        for gone in ("BPM source\", 1", '"Digital"', "/shelves/art"): self.assertNotIn(gone, script)
-        self.assertIn('<body class="sc-base shared">', html)
-        self.assertLess(html.index("/ui/readonly.js"), html.index("/ui/shelves.js"))
+    """The shared pages are labClaudio's own pages: check the result of the real files."""
+    def make(self, p):
+        return page.make((page.UI / p["src"]).read_text(encoding="utf-8"), p)
+
+    def test_every_page(self):
+        for p in page.PAGES:
+            html, script = self.make(p)
+            for gone in ("<script>", "onerror=", "googleapis", "gstatic"): self.assertNotIn(gone, html, p["name"])
+            self.assertNotIn("/shelves/art", script)
+            self.assertRegex(html, r'<body class="[^"]*shared">')
+            self.assertIn('content="noindex,nofollow"', html)
+            self.assertLess(html.index("/ui/readonly.js"), html.index('src="/%s"' % p["js"]))
+            for src in __import__("re").findall(r'(?:src|href)="/(ui/[^"#]+)"', html):          # nothing on the page points at a file that is not online
+                if not src.endswith(".html"): self.assertIn(src, page.OUTPUT, p["name"])
+
+    def test_shelves(self):
+        html, script = self.make(page.SHELVES)
+        for gone in ('src="/ui/shelf-bandcamp', 'src="/ui/shelf-digital'): self.assertNotIn(gone, html)
+        for gone in ("BPM source\", 1", '"Digital"'): self.assertNotIn(gone, script)
         css = (page.HERE / "site/readonly.css").read_text()
-        for ctl in ("#dgbox", "#srcbox", 'data-facet="tag"', "#undo", "#editlink", "#bcbtn", "#mv", "[data-move]", "[data-print]"): self.assertIn(ctl, css)
+        for ctl in ("#dgbox", "#srcbox", 'data-facet="tag"', "#undo", "#editlink", "#bcbtn", "#mv", "[data-move]", "[data-print]", "#tray", "[data-editbpm]",
+                    "[data-go]", ".card .acts", "#sendmode", "#syncPanel", "#nmPanel", ".views a:not(#vInbox)"): self.assertIn(ctl, css)
+
+    def test_collection_has_no_label_status_or_queue(self):
+        _, script = self.make(page.COLLECTION)
+        self.assertNotIn('"Label status"', script)
+        self.assertNotIn("  loadQueue();\n  if (p", script)
+
+    def test_new_releases_cannot_act(self):
+        _, script = self.make(page.TRACKER)
+        self.assertIn("function act(i, a) {\n  return;", script)
+        self.assertNotIn("? 'tracker' : 'inbox'", script)                    # no address opens Orders
+
+
+def link_row(**kw):
+    r = {"id": "L1", "status": "wishlist", "url": "https://shop.example/r/some-record?token=SECRET&v=2", "host": "shop.example", "kind": "store", "title": "A - B",
+         "context": "mail words", "catno": "C1", "genres": "dub", "personal": "yes", "priority": "", "image": "https://shop.example/a.jpg", "deejay_url": "",
+         "received": "2026-12-20T10:11:12Z", "price": "12.5", "currency": "EUR", "price_src": "mail", "subject": "private subject", "msg_id": "abc", "notes": "private note"}
+    r.update(kw); return r
+
+def news_file(cards): return {"version": 1, "generated": "2026-12-24", "cards": cards}
+
+class News(unittest.TestCase):
+    def test_only_the_agreed_fields(self):
+        c = news.card(link_row(), [{"src": "shop", "tracks": [{"title": "One", "mp3": "https://shop.example/1.mp3", "dur": 61.4, "x": "y"}], "secret": 1}])
+        news.validate(news_file([c]))
+        s = json.dumps(c)
+        for gone in ("SECRET", "private", "abc", "wishlist", "mail words", "10:11", "L1", "secret", "12.5"): self.assertNotIn(gone, s)
+        self.assertEqual((c["url"], c["received"], c["tip"]), ("https://shop.example/r/some-record?v=2", "2026-12-20", True))
+        self.assertEqual(c["sources"], [{"src": "shop", "tracks": [{"title": "One", "mp3": "https://shop.example/1.mp3", "dur": 61}]}])
+        self.assertEqual(news.card(link_row(price_src="ld shop.example"), [])["price"], "12.5")      # the shop's public price may go
+
+    def test_a_loose_phrase_from_the_mail_is_replaced_by_the_shops_name(self):
+        for url, want in (("https://www.vinylfuture.com/Overt_Byeffect_EP_MCRV020_Vinyl__1252093/lang_it", "Overt Byeffect EP MCRV020"),
+                          ("https://www.discogs.com/release/2010993-Batteaux-Batteaux", "Batteaux Batteaux"),
+                          ("https://www.juno.co.uk/products/bob-james-two-vinyl/1198915-01/", "Bob James Two"), ("https://www.discogs.com/release/190117", "shop.example")):
+            self.assertEqual(news.title(link_row(title="big tip", context="big tip", url=url)), want)
+        self.assertEqual(news.title(link_row(title="", context="mail words", url="https://www.juno.co.uk/products/bob-james-two-vinyl/1/")), "Bob James Two")
+
+    def test_players(self):
+        self.assertIsNone(news.source({"src": "x", "embed": "https://evil.example/"}))
+        self.assertIsNone(news.source({"src": "x", "tracks": [{"title": "a", "mp3": "https://dl.dropbox.com/a.mp3?rlkey=1&dl=1"}]}))      # a private share link
+        self.assertIsNone(news.source({"src": "x", "tracks": [{"title": "a", "mp3": "http://shop.example/a.mp3"}]}))
+        self.assertEqual(news.source({"src": "y", "embed": "https://www.youtube.com/embed/abc", "live": 1}), {"src": "y", "embed": "https://www.youtube.com/embed/abc"})
+
+    def test_private_share_links_never_go_out(self):
+        for u in ("https://soundcloud.com/a/b/s-AbC123", "https://soundcloud.com/a/sets/b/s-AbC123?si=1", "https://samply.app/p/abc", "https://www.dropbox.com/s/key/a.mp3?dl=1",
+                  "https://dl.dropbox.com/a.mp3", "https://soundcloud.com/a/b%2Fs-AbC123", "https://drive.google.com/file/d/x"):
+            self.assertEqual((news.link(u), news.clip(u), news.image(u)), ("", "", ""), u)
+        for e in ("https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb%2Fs-AbC123&auto_play=false", "https://w.soundcloud.com/player/?url=https%253A%252F%252Fsoundcloud.com%252Fa%252Fs-AbC123",
+                  "https://w.soundcloud.com/player/?url=x&secret_token=s-1"):
+            self.assertIsNone(news.source({"src": "soundcloud", "embed": e}), e)
+            with self.assertRaises(news.NewsError): news.validate(news_file([{**news.card(link_row(), []), "sources": [{"src": "x", "embed": e}]}]))
+        ok = "https://soundcloud.com/label/sets/some-s-record"
+        self.assertEqual(news.link(ok), ok)
+        self.assertIsNotNone(news.source({"src": "soundcloud", "embed": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Flabel%2Fs-ok-not".replace("s-ok-not", "track")}))
+
+    def test_a_loose_phrase_on_a_player_card(self):
+        self.assertEqual(news.title(link_row(kind="soundcloud", title="killer reissue", context="killer reissue")), "SoundCloud track")
+        self.assertEqual(news.title(link_row(kind="soundcloud", title="A B - The EP", context="A B - The EP")), "A B - The EP")
+
+    def test_validate_refuses(self):
+        good = news.card(link_row(), [])
+        for change in ({"notes": "x"}, {"url": "javascript:alert(1)"}, {"url": "https://a.b/?token=1"}, {"title": "write to x@y.example"}, {"tip": "yes"},
+                       {"sources": [{"src": "x", "embed": "https://evil.example/"}]}, {"id": "L1"}, {"received": "yesterday"}):
+            with self.assertRaises(news.NewsError, msg=str(change)): news.validate(news_file([{**good, **change}]))
+        with self.assertRaises(news.NewsError): news.validate(news_file([good, good]))
+
+    def test_missing_news_stops_the_export(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(run(Path(t), "--write", "--news", str(Path(t) / "none.json")), 1)
+            self.assertFalse((Path(t) / "dist").exists())
 
 if __name__ == "__main__":
     unittest.main()

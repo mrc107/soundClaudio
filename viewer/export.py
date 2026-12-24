@@ -7,7 +7,7 @@ import argparse, datetime, json, os, re, shutil, sys, urllib.parse, urllib.reque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import page
+import news, page
 
 HERE = Path(__file__).resolve().parent
 DATA_REL = Path("data/collection.json")
@@ -128,8 +128,9 @@ def skipped_ids(shelves, collection):
 
 
 def build(shelves, collection, clips_by_id, cover_ids, today):
-    """Exactly what the Shelves page shows: records on a shelf that are still in the collection, in shelf order."""
-    owned_ids = {str(i["id"]) for i in owned_items(collection)}
+    """The whole collection: first the records on a shelf, in shelf order (Shelves page), then the ones without a crate, with crate "" and place 0."""
+    owned = owned_items(collection)
+    owned_ids = {str(i["id"]) for i in owned}
     releases = shelves.get("releases") or {}
     done, records, cubes = set(), [], []
     for c in shelves.get("cubes") or []:
@@ -144,6 +145,10 @@ def build(shelves, collection, clips_by_id, cover_ids, today):
                 place += 1
                 done.add(i)
                 records.append(build_record(releases[i], code, place, clips_by_id.get(i), i in cover_ids))
+    for it in owned:
+        i = str(it["id"])
+        if i not in done:
+            records.append(build_record({**it, "release": it.get("title"), "tracks": []}, "", 0, clips_by_id.get(i), i in cover_ids))
     return {"version": 1, "generated": today, "cubes": cubes, "records": records}
 
 
@@ -322,7 +327,7 @@ def check_shrink(old, new):
         raise ExportError("More than 10%% lower than the existing copy (%s). Use --allow-shrink if that is right." % "; ".join(low))
 
 
-def write_dist(data, ui, art, out):
+def write_dist(data, cards, ui, art, out):
     out_new = out.with_name("%s.new.%d" % (out.name, os.getpid()))
     previous = out.with_name(out.name + ".previous")
     if previous.exists() and not (previous.is_dir() and is_ours(previous) and not previous.is_symlink()):
@@ -339,6 +344,7 @@ def write_dist(data, ui, art, out):
                 shutil.copyfile(src, out_new / "covers" / (r["id"] + ".jpg"))
         body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         (out_new / DATA_REL).write_text(body, encoding="utf-8")
+        (out_new / "data/news.json").write_text(json.dumps(cards, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         # swap: old dist -> side folder, new -> dist, then the side folder becomes the previous
         side = out.with_name("%s.side.%d" % (out.name, os.getpid()))
         if out.exists() and not any(out.iterdir()):
@@ -378,6 +384,7 @@ def main(argv=None):
     ap.add_argument("--url", default="http://127.0.0.1:8766")
     ap.add_argument("--art-cache", default=str(HERE.parent / "labClaudio/arrivals/art_cache"))
     ap.add_argument("--ui", default=str(page.UI), help="labClaudio's page files")
+    ap.add_argument("--news", default=str(news.OUT), help="the file made by news.py")
     ap.add_argument("--out", default=str(HERE / "dist"))
     a = ap.parse_args(argv)
     check_url(a.url)
@@ -389,6 +396,7 @@ def main(argv=None):
         clips, covers = read_cache(art, ids)
         data = build(shelves, collection, clips, covers, datetime.date.today().isoformat())
         validate(data)
+        cards = news.load(Path(a.news))
         check_out(out)
         old = load_existing(out)
         added, removed, changed = diff(old, data)
@@ -399,7 +407,8 @@ def main(argv=None):
         size = len(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
         skipped = skipped_ids(shelves, collection)
         print("Records exported: %d" % len(recs))
-        print("Not exported, not on a shelf yet: %d" % (len(ids) - len(recs)))
+        print("Without a crate (only on the Collection page): %d" % sum(1 for r in recs if not r["cube"]))
+        print("News cards: %d, collected on %s | with a player: %d" % (len(cards["cards"]), cards["generated"], sum(1 for c in cards["cards"] if c["sources"])))
         print("Skipped (on a shelf but not in the collection): %d" % len(skipped))
         print("With cover: %d | with bandcamp: %d | only videos: %d | no player: %d" % (
             sum(1 for r in recs if r["cover"]), with_bc, only_v, none))
@@ -419,10 +428,10 @@ def main(argv=None):
         if not a.write:
             print("Dry run: nothing written. Use --write to build %s." % out)
             return 0
-        write_dist(data, ui, art, out)
+        write_dist(data, cards, ui, art, out)
         print("Written: %s (previous kept as %s.previous)" % (out, out.name))
         return 0
-    except (ExportError, page.PageError) as e:
+    except (ExportError, page.PageError, news.NewsError) as e:
         print("STOPPED: %s" % e, file=sys.stderr)
         return 1
     except OSError as e:

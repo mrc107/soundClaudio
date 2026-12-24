@@ -23,7 +23,9 @@ async function setup() {
   const ASSETS = { async fetch(req) {
     assetCalls.push(req.url);
     const p = new URL(req.url).pathname;
-    if (p === '/' || p === '/index.html') {
+    if (p === '/tracker' || p === '/data/news.json' || p === '/ui/tracker/tracker.js') return new Response('news');
+    if (p === '/ui/sound.css') return new Response('css');
+    if (p === '/collection' || p === '/shelves') {
       if (req.headers.get('If-None-Match') === '"v1"') return new Response(null, { status: 304, headers: { ETag: '"v1"' } });
       return new Response('<html>page</html>', { headers: { 'Content-Type': 'text/html', ETag: '"v1"', 'Cache-Control': 'public, max-age=999' } });
     }
@@ -40,13 +42,14 @@ async function setup() {
 
 const CSP_PARTS = ["default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self'", "font-src 'self'", "connect-src 'self'",
   'frame-src https://bandcamp.com https://www.youtube-nocookie.com', "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"];
-function assertSecure(r, label) {
+const CSP_NEWS_PARTS = CSP_PARTS.map(x => x === "img-src 'self'" ? "img-src 'self' https:" : x.startsWith('frame-src') ? x + ' https://www.youtube.com https://w.soundcloud.com; media-src https:' : x);
+function assertSecure(r, label, parts = CSP_PARTS) {
   const h = r.headers;
   assert.ok(h.get('Cache-Control'), label + ' cache-control');
   assert.equal(h.get('X-Robots-Tag'), 'noindex, nofollow', label);
   assert.equal(h.get('X-Content-Type-Options'), 'nosniff', label);
   assert.equal(h.get('Referrer-Policy'), 'strict-origin-when-cross-origin', label);
-  assert.equal(h.get('Content-Security-Policy'), CSP_PARTS.join('; '), label);
+  assert.equal(h.get('Content-Security-Policy'), parts.join('; '), label);
 }
 
 test('worker: a friend with the collection switch gets the page, with security headers', async () => {
@@ -83,10 +86,10 @@ test('worker: covers and data are refused without a login, just like pages', asy
   assert.equal(assetCalls.length, 0);
 });
 
-test('worker: unknown email, other switches only, no email (service token): 403 with a friendly text', async () => {
+test('worker: unknown email, no email (service token): 403 with a friendly text', async () => {
   const { call, sign, good, assetCalls } = await setup();
   const noEmail = good(); delete noEmail.email;
-  for (const t of [await sign(good('stranger@example.com')), await sign(good('bob@example.com')), await sign(noEmail), await sign(good(''))]) {
+  for (const t of [await sign(good('stranger@example.com')), await sign(noEmail), await sign(good(''))]) {
     const r = await call(t);
     assert.equal(r.status, 403); assertSecure(r, '403');
     const body = await r.text();
@@ -181,15 +184,37 @@ test('wrangler.viewer.jsonc: name, assets and worker-first, no secrets, no publi
   assert.ok(!cfg.vars);
 });
 
-test('worker: /collection is the page, and only after the login', async () => {
+test('worker: the app\'s own addresses: / and /collection, /shelves; only after the login', async () => {
   const { call, sign, good, assetCalls } = await setup();
-  for (const u of ['https://v.example/collection', 'https://v.example/collection/?cube=A1.1']) {
-    assert.equal((await call(null, { url: u })).status, 401);
+  for (const [u, want] of [['/', '/collection'], ['/collection', '/collection'], ['/collection/?cube=A1.1', '/collection'], ['/shelves', '/shelves'], ['/shelves/', '/shelves']]) {
+    assert.equal((await call(null, { url: 'https://v.example' + u })).status, 401);
     assert.equal(assetCalls.length, 0);
-    const r = await call(await sign(good()), { url: u });
+    const r = await call(await sign(good()), { url: 'https://v.example' + u });
     assert.equal(r.status, 200); assert.equal(await r.text(), '<html>page</html>'); assertSecure(r, u);
-    assert.equal(new URL(assetCalls.pop()).pathname, '/');
+    assert.equal(new URL(assetCalls.pop()).pathname, want);
   }
+});
+
+test('worker: the news switch opens New releases, the collection switch does not, and the other way round', async () => {
+  const { call, sign, good, assetCalls } = await setup();
+  const anna = await sign(good()), bob = await sign(good('bob@example.com'));      // anna: collection; bob: news
+  const news = ['/tracker', '/tracker/', '/data/news.json', '/ui/tracker/tracker.js'], coll = ['/collection', '/shelves', '/data/collection.json', '/covers/1.jpg'];
+  for (const u of news) {
+    const no = await call(anna, { url: 'https://v.example' + u }); assert.equal(no.status, 403, u); assertSecure(no, u);
+    const yes = await call(bob, { url: 'https://v.example' + u }); assert.equal(yes.status, 200, u); assertSecure(yes, u, CSP_NEWS_PARTS);
+  }
+  for (const u of coll) {
+    assert.equal((await call(anna, { url: 'https://v.example' + u })).status, 200, u);
+    assert.equal((await call(bob, { url: 'https://v.example' + u })).status, 403, u);
+  }
+  for (const t of [anna, bob]) assert.equal((await call(t, { url: 'https://v.example/ui/sound.css' })).status, 200);
+  assert.equal(await (await call(bob)).text(), 'news');                               // bob's home page is the one he may open
+  assert.deepEqual(await (await call(anna, { url: 'https://v.example/data/switches.json' })).json(), ['collection']);
+  assert.deepEqual(await (await call(bob, { url: 'https://v.example/data/switches.json' })).json(), ['news']);
+  assetCalls.length = 0;
+  for (const u of ['/data/news%2Ejson', '/data/%6eews.json', '//data/news.json', '/data//news.json', '/data%2Fnews.json', '/DATA/news.json', '/Tracker', '/tracker.html', '/data/news.json/'])
+    assert.notEqual((await call(anna, { url: 'https://v.example' + u })).status, 200, u);      // no other spelling gets there
+  assert.equal(assetCalls.length, 0);
 });
 
 test('worker: one address listed twice with different capitals refuses everybody (it could undo a removal)', async () => {
@@ -233,4 +258,29 @@ test('page: writes and unknown addresses are refused without any request; the da
   assert.equal(Object.keys((await (await f('/shelves/data')).json()).releases).length, 2);
   assert.equal((await (await f('/shelves/clips?id=2')).json()).videos.length, 1);
   assert.deepEqual(asked, ['/data/collection.json']);
+});
+
+test('Collection page: the whole collection, in the shape the app\'s page reads', async () => {
+  const d = file(); d.records.push(rec({ id: '3', cube: '', place: 0, title: 'No crate yet' }));
+  assert.equal(RO.shelvesData(d).releases['3'], undefined);                       // Shelves shows only what is on a shelf
+  const f = RO.makeFetch(async () => ({ ok: true, json: async () => d }));
+  const all = await (await f('/api/collection/all')).json(), one = await (await f('/api/collection?page=1')).json();
+  assert.equal(all.state, 'ready'); assert.equal(one.pages, 1); assert.deepEqual(one.items, all.items);
+  const by = Object.fromEntries(all.items.map(i => [i.id, i]));
+  assert.deepEqual([by['1'].tracks, by['1'].with_bpm, by['1'].recorded, by['1'].shelf], [2, 1, true, 'A1.1']);
+  assert.deepEqual([by['3'].shelf, by['3'].order, by['3'].recorded], ['', 1e9, false]);
+  assert.ok(!Number.isNaN(all.fetched_at));
+});
+
+test('New releases page: two questions are answered from the news file, everything else is refused', async () => {
+  const c = { id: 'abc', url: 'https://s.example/1', host: 's.example', kind: 'store', title: 'T', catno: '', genres: 'dub', tip: true, first: false, image: '', deejay_url: '', received: '2026-12-20',
+    price: '', currency: '', sources: [{ src: 's', tracks: [{ title: 'One', mp3: 'https://s.example/1.mp3', dur: 0 }] }] };
+  const asked = [], gs = RO.makeGs(async u => { asked.push(u); return { ok: true, json: async () => ({ version: 1, generated: '2026-12-24', cards: [c] }) }; });
+  const l = await gs('api_list');
+  assert.equal(l.cards[0].personal, true); assert.equal(l.cards[0].status, 'open'); assert.equal(l.sendOrders, false);
+  const s = await gs('api_sources', 'abc'); s[0].tracks.length = 0;                // the page edits what it gets: the copy stays whole
+  assert.equal((await gs('api_sources', 'abc'))[0].tracks.length, 1);
+  assert.deepEqual(await gs('api_sources', 'nope'), []);
+  for (const fn of ['api_act', 'api_setSend', 'api_tracker', 'api_getSettings', 'api_syncPreview', 'api_syncApply']) await assert.rejects(gs(fn, 'abc'), /read-only/);
+  assert.deepEqual(asked, ['/data/news.json']);
 });

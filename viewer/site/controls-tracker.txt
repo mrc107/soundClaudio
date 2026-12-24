@@ -1,0 +1,81 @@
+<script src="/ui/shell.js
+<script src="/ui/tracker/api.js
+<script src="/ui/tracker/backfill-view.js
+<script src="/ui/tracker/first-run.js
+<script src="/ui/tracker/inbox-keys.js
+<script src="/ui/tracker/juno-clips.js
+<script src="/ui/tracker/preload-queue.js
+<script src="/ui/tracker/setup-card.js
+<script src="/ui/tracker/sync-view.js
+<script src="/ui/tracker/time-filter.js
+<script src="/ui/tracker/vinylfuture-clips.js
+data-a
+data-css
+data-current
+data-f
+data-i
+data-key
+data-next
+data-off
+data-refresh
+data-row
+data-src
+data-t
+id="au
+id="autoplay
+id="chips
+id="count
+id="cur
+id="d
+id="dur
+id="ic-heart
+id="ic-next
+id="ic-order
+id="ic-pause
+id="ic-play
+id="ic-prev
+id="ic-refresh
+id="ic-shop
+id="ic-skip
+id="ic-tip
+id="keylock
+id="list
+id="next
+id="nmBtn
+id="nmCancel
+id="nmConfirm
+id="nmInfo
+id="nmMsg
+id="nmPanel
+id="now
+id="pitch
+id="play
+id="prev
+id="pv
+id="q
+id="range16
+id="refAll
+id="reset
+id="seek
+id="sendmode
+id="shortcuts
+id="srcinfo
+id="syncApply
+id="syncBtn
+id="syncList
+id="syncMsg
+id="syncNo
+id="syncPanel
+id="tCustom
+id="tFromN
+id="tFromU
+id="tPreset
+id="tToN
+id="tToU
+id="tfilter
+id="tmsg
+id="toast
+id="undo
+id="undoLast
+id="vInbox
+id="vTracker

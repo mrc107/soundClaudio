@@ -14,3 +14,6 @@ viewer/dist*
 
 # Python cache
 __pycache__/
+
+# built from README.md at every deploy
+download/dist*
