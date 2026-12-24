@@ -20,6 +20,9 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 | Phone page, QR scan page (worker `djadmin-scan` not deployed), website restyle | `HANDOFF-iphone-session.md` | current for those topics |
 | Merge of the two sessions above, first look at everything | `HANDOFF-next-session.md` | older summary (02:10); superseded by the two notes above where they differ |
 | Folder move and rename of 2026-12-18 (repos, venvs, LaunchAgent) | `HANDOFF-posizione-session.md`, `HANDOFF.md` | **history**: the move is done; read only to understand paths and 100x risks |
+| What soundClaudio is, for a new user: website, Mac app, what each tab does | `README.md` | **current**, for non-technical readers |
+| Install from source, repositories, submodules | `docs/DEVELOPERS.md` | current |
+| How to run, test or publish anything: commands, versions, ports | `docs/RUN.md` | **current** |
 | **The shared read-only site** (friends see the collection) | `viewer/README.md`, `docs/PLAN-sharing.md` | live, Marco only |
 
 ## Files that are local only
