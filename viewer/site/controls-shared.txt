@@ -8,11 +8,14 @@ data-fki
 data-fkplay
 data-i
 data-id
+data-look
 data-pick
 data-play
 data-rid
+data-sc-looks
 data-section
 data-sp
+data-theme
 data-vid
 data-wn-act
 data-wn-details

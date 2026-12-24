@@ -215,7 +215,7 @@ class Cli(unittest.TestCase):
 
     def test_changed_app_page_stops_and_leaves_nothing(self):
         ui = self.tmp / "ui"; ui.mkdir()
-        (ui / "tracker").mkdir()
+        (ui / "tracker").mkdir(); (ui / "fonts").mkdir()
         for n in page.AS_IS + [n for n, _ in page.SHARED] + [p["src"] for p in page.PAGES]: (ui / n).write_bytes((page.UI / n).read_bytes())
         f = ui / "shelves.html"; f.write_text(f.read_text().replace("Date added", "Bought on"))
         self.assertEqual(run(self.tmp, "--write", "--ui", str(ui)), 1)
@@ -289,6 +289,12 @@ class Page(unittest.TestCase):
         self.assertIn('href="/news"', html); self.assertNotIn("'/tracker'", script)
         search = page.swap((page.UI / "search.js").read_text(encoding="utf-8"), page.SEARCH, "search")
         self.assertIn('href="/news?card=', search); self.assertNotIn('"/tracker?', search)
+
+    def test_the_looks_go_along(self):
+        for p in page.PAGES: self.assertIn('href="/ui/looks.css"', self.make(p)[0], p["name"])
+        css = (page.UI / "looks.css").read_text(encoding="utf-8")
+        for f in __import__("re").findall(r"url\(/(ui/[^)]+)\)", css): self.assertIn(f, page.OUTPUT)
+        self.assertIn("looksHtml()", self.make(page.COLLECTION)[1])                  # the start page has the picker: there is no Settings here
 
     def test_the_start_page_is_the_apps_own(self):
         _, script = self.make(page.COLLECTION)

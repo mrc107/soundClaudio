@@ -13,7 +13,9 @@ import getpage                                                                  
 UI = HERE.parent / "labClaudio/arrivals/ui"
 AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "records.js", "player.js", "covers.js", "covers.css", "what-next.js", "what-next.css",
          "tracker/juno-clips.js", "tracker/vinylfuture-clips.js",
-         "tracker/preload-queue.js", "tracker/inbox-keys.js", "tracker/time-filter.js"]      # copied from the app, unchanged
+         "tracker/preload-queue.js", "tracker/inbox-keys.js", "tracker/time-filter.js",
+         "looks.css"] + ["fonts/" + f for f in ("archivo.woff2", "archivo-ext.woff2", "saira.woff2", "saira-ext.woff2", "courier-prime.woff2", "courier-prime-bold.woff2",
+                                                "OFL-archivo.txt", "OFL-courierprime.txt", "OFL-saira.txt")]      # copied from the app, unchanged
 OURS = ["readonly.js", "readonly.css"]                                           # viewer/site/: the data adapter and the hiding rules
 # the navigation bar: the app's Shops tab is only New releases here, so it is called News and lives at /news (Marco, 2026-12-24)
 SHELL = [('name: "Shops", href: "/tracker"', 'name: "News", href: "/news"'),
@@ -167,7 +169,8 @@ def build(ui, ours, dst):
     done += [("ui/" + n, swap((ui / n).read_text(encoding="utf-8"), changes, n)) for n, changes in SHARED]
     scripts = "".join((ui / n).read_text(encoding="utf-8") for n in SCRIPTS)
     check_controls(scripts, (ours / CONTROLS).read_text(encoding="utf-8"), "shared scripts")
-    (dst / "ui/tracker").mkdir(parents=True)
+    for d in ("ui/tracker", "ui/fonts"):
+        (dst / d).mkdir(parents=True)
     for name, text in done:
         (dst / name).write_text(text, encoding="utf-8")
     for src, names in ((ui, AS_IS), (ours, OURS)):
