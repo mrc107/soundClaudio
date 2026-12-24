@@ -200,3 +200,6 @@ Marco wanted to keep the old look, Tidy and the others side by side. Two full la
 - **It works by a list of what is allowed** (`labClaudio/demo.py`), so anything new is off in the demo until someone adds it.
 - **In it on purpose:** orders with prices and the weekly bill totals. **Never in it:** mail addresses, mail text, links to mails, notes, private share links, prices a shop gave only by mail, logins, scan codes. `demo/build_demo.py` stops when it finds one.
 - **It lives apart** (own name, port 8777, own folder), so a friend who has the real app keeps their own data, Rekordbox and passwords.
+
+## 2026-12-24: Bandcamp stays logged in (Marco)
+- **The Mac app keeps the Bandcamp login** after the cart window or the app is closed. Every other site is still forgotten when the app starts (`labClaudio/macapp/webdata.py`). **Why:** Marco asked not to log in each time. To end it, log out in the Bandcamp cart window.
