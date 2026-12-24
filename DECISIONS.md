@@ -118,3 +118,15 @@ Two repos (mrc107/djAdmin, mrc107/djadmin-labels). Labels is standalone and expo
 ## 2026-12-24: everything in teal (Marco)
 - **Decided:** one accent for the whole product, teal: dark `#5CD0C8` (ink `#08201F`, soft `#133A3A`), light `#0B6B6B` (ink white, soft `#DCEFEE`). It replaces the website's one purple and the three section colours (labels indigo, tracker teal, shelving plum) in labClaudio (`nav.css`, `sound.css`, `app.html`, `setup.html`, installer page, `shelf-digital.js` soft colour).
 - **Why:** Marco chose teal after seeing the purple vs teal mock. **Checked:** contrast of teal on the dark ground 9.8:1, white on `#0B6B6B` 5.6:1 (DESIGN.md numbers), hub 56/56 and labClaudio 535 + 93 JS tests pass. **Not checked:** the running app on screen (service not restarted), teal vs the green "ok" status (status always has icon and word).
+
+## 2026-12-24: UX-REVIEW.md is the source of truth for design (Marco)
+- **Decided:** `UX-REVIEW.md` rules on pages, names, logos and images, welcome text, install flow and the order of design work, in the Mac app and on the website.
+- **Replaces:** the nav name **traClaudio** (2026-12-22, point 5) and the section name **claudiOrg** (`docs/PLAN-soundclaudio-app.md`). What users read becomes **Collection, Print, Shelves, Shops, Settings**; **soundClaudio** is the only brand.
+- **Does not change:** repo names, addresses (`/shelves`, `/tracker`), code and file names, the bundle id. Teal and the type scale stay in `labClaudio/DESIGN.md`; where it disagrees with `UX-REVIEW.md`, the review wins.
+- **Why:** a new user cannot guess the Claudio names, "label" and "arrivals" each mean three things, and several sessions were working from different design notes.
+- **Read as (inferred, Marco can correct):** the website's hub cards follow the same names, so the card asked for as "claudiOrg" is titled "Shelves".
+
+## 2026-12-24: app icon B (Marco)
+- **Decided:** the app icon is a record above the row of BPM dots, one dot teal. Files: `docs/design/app-icon.svg`, and a simpler `app-icon-small.svg` for 16 and 32 px.
+- **Rejected:** A (record with a C: looks like many music apps) and C (record with a printed label: too busy when small). Drafts: `docs/design/icon-directions.html`.
+- **Open:** the mark in the app's top bar is still the record with the C; bring it in line with the tab icons (plan B4).
