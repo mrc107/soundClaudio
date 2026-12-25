@@ -1,5 +1,6 @@
 <script src="/ui/covers.js
 <script src="/ui/player.js
+<script src="/ui/queue.js
 <script src="/ui/records.js
 <script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
@@ -31,6 +32,7 @@ data-fixtyped
 data-go
 data-goback
 data-keep
+data-lfrom
 data-lk
 data-lvid
 data-make

@@ -1,4 +1,5 @@
 <script src="/ui/player.js
+<script src="/ui/queue.js
 <script src="/ui/shell.js
 <script src="/ui/tracker/api.js
 <script src="/ui/tracker/backfill-view.js

@@ -1,4 +1,5 @@
 <script src="/ui/player.js
+<script src="/ui/queue.js
 <script src="/ui/shell.js
 data-bpm
 data-css
@@ -6,11 +7,16 @@ data-current
 data-fk
 data-fki
 data-fkplay
+data-from
 data-i
 data-id
 data-look
 data-pick
 data-play
+data-q
+data-qadd
+data-qn
+data-qnext
 data-rid
 data-sc-looks
 data-section
