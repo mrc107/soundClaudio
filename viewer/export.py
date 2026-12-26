@@ -418,6 +418,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     check_url(a.url)
     out, art, ui = Path(a.out), Path(a.art_cache or default_art_cache()), Path(a.ui)
+    print("Covers and players from: %s" % art)
     try:
         shelves, collection = load_sources(a.url)
         check_sources(shelves, collection)
