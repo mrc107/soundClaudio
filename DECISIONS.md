@@ -190,7 +190,7 @@ Chosen from ten prototypes (`docs/design/alternatives/`): first 4A "Tidy" with t
 
 ## 2026-12-24: One layout, three looks to choose from (Marco)
 Marco wanted to keep the old look, Tidy and the others side by side. Two full layouts would mean building and testing every change twice, so:
-- **The layout is one** (Tidy). One desk and the Tempo map come later as pages, not as themes.
+- **The layout is one** (Tidy). One desk and the Tempo map come later as pages, not as themes. *Replaced on 2026-12-25 (last entry): this point was Claude's reading, not Marco's wish.*
 - **The look is a choice** in Settings and at the bottom of the start page: **Standard** (as before, light or dark like the computer), **White label** (always light), **Booth** (always dark). It is kept per browser, so a visitor of the public site chooses for themselves.
 - The first one is called Standard and not Current, because "Current" reads as "the one chosen now".
 - `labClaudio/arrivals/ui/looks.css` may only hold rules about a chosen look: Standard cannot change by accident (a test checks it).
@@ -203,3 +203,13 @@ Marco wanted to keep the old look, Tidy and the others side by side. Two full la
 
 ## 2026-12-24: Bandcamp stays logged in (Marco)
 - **The Mac app keeps the Bandcamp login** after the cart window or the app is closed. Every other site is still forgotten when the app starts (`labClaudio/macapp/webdata.py`). **Why:** Marco asked not to log in each time. To end it, log out in the Bandcamp cart window.
+
+## 2026-12-25: Layouts to choose from; Shelves belongs to Collection (Marco)
+- **Decided:** the old layout, Tidy (4A), One desk (1A) and the Tempo map (5A) must all be available to choose from, not only colours. Replaces "The layout is one" of 2026-12-24.
+- **Decided:** Shelves is a section of Collection: the same records, seen another way. It ends the two separate tabs of 2026-12-24.
+- **Decided:** the Tempo map is a page inside Collection, and it is there in every layout.
+- **Decided:** layouts are Classic, Tidy (default) and One desk, chosen beside the look. All use the single player; None / Single / Multiple does not come back.
+- **Decided:** YouTube is the default player, with a switch to Bandcamp when the record is there too. **Why:** YouTube can say when a track ends, Bandcamp cannot, and 93 % of the records have a video. Replaces "Bandcamp first".
+- **Decided:** a queue: Playing next, "Play next" and "Add to queue" on releases and tracks, reordered by drag and drop.
+- **Decided:** soundClaudio does no ad blocking; what a visitor's own browser does is their choice.
+- **Plan:** `docs/PLAN-new-look.md`, all five stages approved. Pushes, deploys and releases still need a yes each.
