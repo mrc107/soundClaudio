@@ -26,7 +26,13 @@
 
   // keyAction({ key, meta, ctrl, alt, target, mode, shortcutsOn }) -> action name, or null to leave the key alone
   // (null means: no preventDefault, the browser does its normal thing).
+  // In the player, or with another page shown over the inbox (covered), a key may only drive the player: never a card or an order.
+  const PLAYER_ACTIONS = ['play', 'seek-back', 'seek-fwd', 'prev-track', 'next-track', 'pitch-up', 'pitch-down', 'pitch-reset'];
   function keyAction(ev) {
+    const action = anyAction(ev);
+    return action && (ev.covered || (ev.target && ev.target.inDeck)) && !PLAYER_ACTIONS.includes(action) ? null : action;
+  }
+  function anyAction(ev) {
     const key = ev.key, kind = targetKind(ev.target);
     if (ev.mode !== 'inbox' || ev.meta || ev.ctrl || ev.alt) return null;
     if (kind === 'text') return null;                                     // typing in the search box etc.

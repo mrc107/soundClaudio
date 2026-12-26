@@ -23,7 +23,7 @@
   }
   function clips(d, id) {
     const r = d.records.find(x => x.id === id) || {bandcamp: "", videos: []};
-    return {bandcamp: /^[0-9]+$/.test(r.bandcamp) ? BC(r.bandcamp) : "", videos: r.videos.filter(v => /^[A-Za-z0-9_-]{11}$/.test(v.id))};
+    return {bandcamp: /^[0-9]+$/.test(r.bandcamp) ? BC(r.bandcamp) : "", ...(r.bc_tracks && r.bc_tracks.length ? {bc_tracks: r.bc_tracks} : {}), videos: r.videos.filter(v => /^[A-Za-z0-9_-]{11}$/.test(v.id))};
   }
   /** The published copy -> the shape of labClaudio's GET /api/collection/all. The file lists the records in shelf order. */
   function collectionData(d) {

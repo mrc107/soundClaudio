@@ -3,7 +3,7 @@
 
 Dry run by default. --write builds a fresh folder and swaps it in. Standard library only.
 """
-import argparse, datetime, json, os, re, shutil, sys, urllib.parse, urllib.request
+import argparse, datetime, importlib.util, json, os, re, shutil, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,8 +19,9 @@ ALBUM_RE = re.compile(r"album=([0-9]+)")
 CUBE_KEYS = {"code": str, "unit": str, "col": int, "row": int, "sections": list}
 REC_KEYS = ["id", "artist", "title", "label", "catno", "year", "country", "styles", "genres", "cube", "section", "added",
             "place", "cover",
-            "rpm", "bandcamp", "videos", "tracks"]
+            "rpm", "bandcamp", "bc_tracks", "videos", "tracks"]
 VIDEO_KEYS = ["id", "title"]
+BC_TRACK_KEYS = ["id", "title"]
 TRACK_KEYS = ["pos", "title", "artist", "bpm"]
 TOP_KEYS = ["version", "generated", "cubes", "records"]
 
@@ -71,6 +72,13 @@ def players(clips):
     return (m.group(1) if m else ""), videos
 
 
+def bandcamp_tracks(clips, bandcamp):
+    """Bandcamp's ids and titles of the album's tracks, so that the site's player can open on one; none without the album."""
+    found = clips.get("bc_tracks") if bandcamp else None
+    return [{"id": str(t["id"]), "title": text(t.get("title"))} for t in found or []
+            if isinstance(t, dict) and ID_RE.match(str(t.get("id") or ""))]
+
+
 def build_track(t):
     return {"pos": text(t.get("pos")), "title": text(t.get("track")), "artist": text(t.get("artist")),
             "bpm": bpm_value(t.get("bpm"))}
@@ -106,6 +114,7 @@ def build_record(src, cube, place, clips, has_cover):
         "cover": bool(has_cover),
         "rpm": text(src.get("rpm")),
         "bandcamp": bandcamp,
+        "bc_tracks": bandcamp_tracks(clips, bandcamp),
         "videos": videos,
         "tracks": [build_track(t) for t in src.get("tracks") or [] if isinstance(t, dict)],
     }
@@ -222,6 +231,12 @@ def validate(data):
         for k in ("styles", "genres"):
             for s in _list(r[k], p + "." + k):
                 _str(s, p + "." + k)
+        for t in _list(r["bc_tracks"], p + ".bc_tracks"):
+            _keys(t, BC_TRACK_KEYS, p + ".bc_tracks")
+            _str(t["id"], p + ".bc_tracks.id")
+            _str(t["title"], p + ".bc_tracks.title")
+            if not ID_RE.match(t["id"]):
+                _fail(p + ".bc_tracks.id", "not digits")
         for v in _list(r["videos"], p + ".videos"):
             _keys(v, VIDEO_KEYS, p + ".videos")
             _str(v["id"], p + ".videos.id")
@@ -281,6 +296,18 @@ def read_cache(art, ids):
         if j.is_file() and not j.is_symlink() and j.stat().st_size:
             covers.add(i)
     return clips, covers
+
+
+def default_art_cache(lab=None):
+    """labClaudio's cover folder, where its data setting says (LABCLAUDIO_DATA, then [paths] data), else in the program folder."""
+    lab = Path(lab) if lab else HERE.parent / "labClaudio"
+    root, config = lab, lab / "labclaudio_config.py"
+    if config.is_file():
+        spec = importlib.util.spec_from_file_location("labclaudio_config_for_viewer", config)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        root = module.data_root()
+    return root / "arrivals" / "art_cache"
 
 
 # ---------- dist folder ----------
@@ -384,13 +411,13 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true", help="build and swap in dist (default: dry run)")
     ap.add_argument("--allow-shrink", action="store_true", help="allow totals more than 10%% lower")
     ap.add_argument("--url", default="http://127.0.0.1:8766")
-    ap.add_argument("--art-cache", default=str(HERE.parent / "labClaudio/arrivals/art_cache"))
+    ap.add_argument("--art-cache", help="default: the one in labClaudio's data folder")
     ap.add_argument("--ui", default=str(page.UI), help="labClaudio's page files")
     ap.add_argument("--news", default=str(news.OUT), help="the file made by news.py")
     ap.add_argument("--out", default=str(HERE / "dist"))
     a = ap.parse_args(argv)
     check_url(a.url)
-    out, art, ui = Path(a.out), Path(a.art_cache), Path(a.ui)
+    out, art, ui = Path(a.out), Path(a.art_cache or default_art_cache()), Path(a.ui)
     try:
         shelves, collection = load_sources(a.url)
         check_sources(shelves, collection)
@@ -415,7 +442,7 @@ def main(argv=None):
         print("With cover: %d | with bandcamp: %d | only videos: %d | no player: %d" % (
             sum(1 for r in recs if r["cover"]), with_bc, only_v, none))
         print("Fields exported per record: " + ", ".join(REC_KEYS))
-        print("  per track: " + ", ".join(TRACK_KEYS) + " | per video: " + ", ".join(VIDEO_KEYS))
+        print("  per track: " + ", ".join(TRACK_KEYS) + " | per video: " + ", ".join(VIDEO_KEYS) + " | per Bandcamp track: " + ", ".join(BC_TRACK_KEYS))
         print("  per cube: " + ", ".join(CUBE_KEYS))
         print("collection.json size: %d bytes" % size)
         if old is None:

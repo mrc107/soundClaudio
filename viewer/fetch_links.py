@@ -123,10 +123,10 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--pause", type=float, default=3.0)
     ap.add_argument("--url", default="http://127.0.0.1:8766")
-    ap.add_argument("--art-cache", default=str(export.HERE.parent / "labClaudio/arrivals/art_cache"))
+    ap.add_argument("--art-cache", help="default: the one in labClaudio's data folder")
     a = ap.parse_args(argv)
     export.check_url(a.url)
-    art = Path(a.art_cache)
+    art = Path(a.art_cache or export.default_art_cache())
     shelves, collection = export.load_sources(a.url)
     export.check_sources(shelves, collection)
     ids = [str(i["id"]) for i in export.owned_items(collection)]

@@ -55,6 +55,16 @@ test('modifiers and other views are ignored', () => {
   assert.equal(ev('o', PAGE, { mode: 'tracker' }), null);
 });
 
+test('keys in the player, or with another page over the inbox, only ever drive the player', () => {
+  const DECK = { tag: 'BUTTON', inDeck: true };
+  for (const k of ['o', 'w', 's', 'x', 'u', 'j', 'k', 'Enter']) {
+    assert.equal(ev(k, DECK), null, k + ' in the player');
+    assert.equal(ev(k, PAGE, { covered: true }), null, k + ' while covered');
+  }
+  assert.equal(ev('ArrowLeft', DECK), 'seek-back');
+  assert.equal(ev(' ', PAGE, { covered: true }), 'play');
+});
+
 test('shortcuts setting round-trips through localStorage; default is on', () => {
   assert.equal(K.shortcutsFromStorage(null), true);
   assert.equal(K.shortcutsFromStorage(K.shortcutsToStorage(false)), false);

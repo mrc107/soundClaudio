@@ -70,7 +70,7 @@ iframe{width:100%;border:0;border-radius:8px;background:#000}
 .tp{display:flex;gap:6px}
 .round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--stock);color:var(--ink);font-size:16px;cursor:pointer}
 .round.play{background:var(--ink);color:var(--bg)}
-.scrub{display:flex;gap:8px;align-items:center;font:500 12px var(--cond);color:var(--mute)}
+.scrub{display:flex;gap:8px;align-items:center;font:500 12px var(--cond);color:var(--mute)}.scrub span{white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--acc)}
 .pitch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .pv{font:600 18px var(--cond);min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
@@ -90,10 +90,15 @@ a.t{color:var(--ink);text-decoration:none;display:block}a.t:hover{text-decoratio
 .cmp{margin-top:4px;font:500 12px var(--cond);color:var(--mute)}.cmp summary{cursor:pointer}.cmp a{margin-right:12px}
 .keys{color:var(--mute);font:500 12px var(--cond);padding:16px max(3vw,12px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .keys[data-off] .klist{text-decoration:line-through}
+/* another page is shown over the inbox (shell.js), above the player */
+.sc-frame{position:fixed;left:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - var(--deck-h) - env(safe-area-inset-top));border-radius:0;background:var(--bg);z-index:8}
+body.framed{overflow:hidden}.framed #sendmode,.framed #undoLast{display:none}.framed .deck.idle{display:none}
 @media(max-width:720px){
   .card{grid-template-columns:56px minmax(0,1fr)}.cover{width:56px;height:56px}
   .acts{grid-column:1/-1}.acts .btn{flex:1;min-height:48px}
   .deck{grid-template-columns:minmax(0,1fr) auto}.deck .info{grid-column:1/-1}.pitch{grid-column:1/-1}
+  .tot{grid-template-columns:repeat(4,minmax(0,1fr))}.tot>:nth-child(5){grid-column:1/-1}
+  .framed .pitch{display:none}
 }
 @media(max-width:720px){header{transition:transform .2s ease}header.hide{transform:translateY(-100%)}}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
@@ -144,6 +149,7 @@ a.t{color:var(--ink);text-decoration:none;display:block}a.t:hover{text-decoratio
 <script src="api.js"></script>
 <script src="inbox-keys.js"></script>
 <script src="time-filter.js"></script>
+<script src="shell.js"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function () {
@@ -504,7 +510,8 @@ $('list').addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.
 document.addEventListener('keydown', e => {
   const el = e.target instanceof Element ? e.target : null;
   const action = K.keyAction({ key: e.key, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey, mode, shortcutsOn,
-    target: el ? { tag: el.tagName, type: el.getAttribute('type'), editable: el.isContentEditable, isCard: el.matches('.card'), isTrack: el.matches('.trk') } : {} });
+    covered: document.body.classList.contains('framed'),
+    target: el ? { inDeck: !!el.closest('.deck'), tag: el.tagName, type: el.getAttribute('type'), editable: el.isContentEditable, isCard: el.matches('.card'), isTrack: el.matches('.trk') } : {} });
   if (!action) return;
   const focusedCard = el && el.matches('.card') ? +el.dataset.i : -1;
   const run = {
@@ -523,6 +530,8 @@ document.addEventListener('keydown', e => {
   }[action];
   if (run) { e.preventDefault(); run(); }
 });
+// Once something is loaded to play, the other pages open above the player instead of replacing the inbox.
+SiteShell(() => !!au.getAttribute('src') || !!document.querySelector('#list iframe'), () => !au.getAttribute('src'));
 load();
 }
 </script>

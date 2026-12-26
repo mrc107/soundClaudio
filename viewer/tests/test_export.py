@@ -82,6 +82,18 @@ class Build(unittest.TestCase):
         self.assertEqual(r["111"]["videos"], [{"id": "dQw4w9WgXcQ", "title": "t"}])
         self.assertEqual((r["222"]["bandcamp"], r["222"]["videos"], r["333"]["bandcamp"]), ("", [], ""))
 
+    def test_bandcamp_track_ids(self):
+        clips = {"111": {"bandcamp": "https://bandcamp.com/EmbeddedPlayer/album=123456/size=large/", "bc_tracks": [{"id": "7", "title": "One", "x": 1}, {"id": "7/..", "title": "bad"}, "junk"]},
+                 "222": {"bandcamp": "", "bc_tracks": [{"id": "8", "title": "no player"}]}}
+        d = self.b(clips=clips)
+        r = {x["id"]: x for x in d["records"]}
+        self.assertEqual((r["111"]["bc_tracks"], r["222"]["bc_tracks"]), ([{"id": "7", "title": "One"}], []))
+        export.validate(d)
+        for bad in ([{"id": "7a", "title": "x"}], [{"id": "7"}]):
+            r["111"]["bc_tracks"] = bad
+            with self.assertRaises(export.ExportError):
+                export.validate(d)
+
     def test_non_digit_id_skipped(self):
         co = coll(("111",)); co["items"].append({"id": "../x", "artist": "a", "title": "b"})
         d = self.b(co=co)
