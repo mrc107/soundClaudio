@@ -11,10 +11,10 @@
     if (!d || d.version !== 1 || !Array.isArray(d.records) || !Array.isArray(d.cubes)) throw new Error("the collection file is not readable");
     const releases = {}, ids = new Map(d.cubes.map(c => [c.code, []])), count = new Map();
     for (const r of d.records.slice().sort((a, b) => a.place - b.place)) {
-      if (!r.cube) continue;                                          // no crate yet: only on the Collection page
       releases[r.id] = {id: r.id, cube: r.cube, artist: r.artist, release: r.title, label: r.label, catno: r.catno, year: r.year, country: r.country,
-        styles: r.styles.join("; "), genres: r.genres.join("; "), section: r.section, added: r.added, order: r.place, cover: coverOf(r), rpm: r.rpm || "",
+        styles: r.styles.join("; "), genres: r.genres.join("; "), section: r.section, added: r.added, order: r.cube ? r.place : 1e9, cover: coverOf(r), rpm: r.rpm || "",
         tracks: r.tracks.map(t => ({pos: t.pos, track: t.title, artist: t.artist, bpm: t.bpm == null ? "" : String(t.bpm), source: ""}))};
+      if (!r.cube) continue;                                          // no crate yet: in List and on the Tempo map, in no crate
       if (ids.has(r.cube)) ids.get(r.cube).push(r.id);
       const k = r.cube + "\n" + r.section; count.set(k, (count.get(k) || 0) + 1);
     }

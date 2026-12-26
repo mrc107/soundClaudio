@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "download"))
 import getpage                                                                   # noqa: E402  the public page /get
 UI = HERE.parent / "labClaudio/arrivals/ui"
-AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "records.js", "player.js", "covers.js", "covers.css", "what-next.js", "what-next.css",
+AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "records.js", "queue.js", "player.js", "covers.js", "covers.css", "what-next.js", "what-next.css", "tempo-map.js", "tempo-map.css", "layouts.css", "desk.js",
          "tracker/juno-clips.js", "tracker/vinylfuture-clips.js",
          "tracker/preload-queue.js", "tracker/inbox-keys.js", "tracker/time-filter.js",
          "looks.css"] + ["fonts/" + f for f in ("archivo.woff2", "archivo-ext.woff2", "saira.woff2", "saira-ext.woff2", "courier-prime.woff2", "courier-prime-bold.woff2",
@@ -51,7 +51,7 @@ SHELVES = {
         ('const artOf = r => "cover" in r ? r.cover : "/shelves/art?id=" + r.id;', 'const artOf = r => r.cover;'),
         ('["source", "BPM source", 1], ', ''),
         ('["source", "Source"], ["digital", "Digital"], ', ''),
-        ('["added", "Date added"], ["digital", "Digital"], ["cube", "Crate"]];\nconst TCOLS', '["added", "Date added"], ["cube", "Crate"]];\nconst TCOLS'),
+        ('["added", "Date added"], ["digital", "Digital"], ["status", "Label", 0], ["cube", "Crate"]];\nconst TCOLS', '["added", "Date added"], ["cube", "Crate"]];\nconst TCOLS'),
     ],
 }
 COLLECTION = {
@@ -65,8 +65,6 @@ COLLECTION = {
         ('<script src="/ui/tap.js"></script>\n', ''),                             # tapping a BPM is editing
     ],
     "script": [
-        ('<img src="/shelves/art?id=${esc(r.id)}" alt="" width="38" height="38" loading="lazy" decoding="async">',
-         '${r.cover ? `<img src="/covers/${esc(r.id)}.jpg" alt="" width="38" height="38" loading="lazy" decoding="async">` : ""}'),
         ('const coverUrl = r => "/shelves/art?id=" + encodeURIComponent(r.id);', 'const coverUrl = r => r.cover || "";'),
         ('<p class="muted">Your Discogs collection. Click a record to hear it; tick the box to add it to the print queue.</p>',
          '<p class="muted">Click a record to hear it.</p>'),
@@ -76,9 +74,6 @@ COLLECTION = {
         ('fig("/tracker", H.news.count', 'fig("/news", H.news.count'),
         ('<a href="/tracker">See all</a>', '<a href="/news">See all</a>'),
         ('<a class="shopcard" href="/tracker?card=', '<a class="shopcard" href="/news?card='),
-        # not shared: whether a label was printed
-        ('["status", "Label status", ""], ', ''),
-        ('<td>${statusPill(r)}</td><td class="hide-sm">', '<td class="hide-sm">'),
         # only the start page and Collection exist here, and there is no print queue
         ('const h = location.hash.slice(1);\n  if (h === "make-labels" && S.make)', 'const h = location.pathname === "/" ? "" : "collection";\n  if (h === "make-labels" && S.make)'),
         ('  loadQueue(); S.cview', '  S.cview'),
@@ -139,7 +134,7 @@ def make(source, page=SHELVES):
 
 
 # what the shared scripts put on every page (player, search, covers, What next?): their buttons are on the list too
-SCRIPTS, CONTROLS = ["shell.js", "search.js", "player.js", "covers.js", "what-next.js"], "controls-shared.txt"
+SCRIPTS, CONTROLS = ["shell.js", "search.js", "queue.js", "player.js", "covers.js", "what-next.js", "tempo-map.js", "desk.js"], "controls-shared.txt"
 
 
 def controls(source):

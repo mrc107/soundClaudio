@@ -49,6 +49,11 @@ class Build(unittest.TestCase):
         self.assertEqual([(r["id"], r["cube"], r["place"]) for r in d["records"]], [("111", "A1.1", 1), ("222", "A1.1", 2), ("333", "A1.1", 3), ("444", "", 0)])
         self.assertEqual((d["records"][3]["title"], d["records"][3]["tracks"]), ("CT444", []))     # owned, no crate yet
 
+    def test_a_record_without_a_crate_keeps_its_tracks(self):
+        sh = shelves(); sh["releases"]["444"] = rel("444", cube="", order=1e9)               # known to the app, in no crate
+        r = export.build(sh, coll(), {}, set(), "2026-12-24")["records"][3]
+        self.assertEqual((r["id"], r["cube"], r["place"], [t["bpm"] for t in r["tracks"]]), ("444", "", 0, [128, 127.5]))
+
     def test_place_counts_exported_only(self):
         co = coll(("111", "333"))  # 222 not owned
         d = self.b(co=co)

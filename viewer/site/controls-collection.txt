@@ -1,5 +1,6 @@
 <script src="/ui/covers.js
 <script src="/ui/player.js
+<script src="/ui/queue.js
 <script src="/ui/records.js
 <script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
@@ -24,13 +25,13 @@ data-ed-make
 data-ed-reload
 data-ed-rescan
 data-ed-retap
-data-editbpm
 data-editbpm-arr
 data-fix
 data-fixtyped
 data-go
 data-goback
 data-keep
+data-lfrom
 data-lk
 data-lvid
 data-make
@@ -50,13 +51,10 @@ data-recrest
 data-rerec
 data-retry
 data-review
-data-rid
-data-row
 data-showmore
 data-skipbpm
 data-skiptrack
 data-sort
-data-sortk
 data-spd
 data-spdsave
 data-spdskip
@@ -97,7 +95,6 @@ id="panel
 id="rcmsg
 id="ring
 id="root
-id="rows
 id="secs
 id="ta
 id="tapbpm
