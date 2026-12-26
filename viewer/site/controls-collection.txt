@@ -25,7 +25,6 @@ data-ed-make
 data-ed-reload
 data-ed-rescan
 data-ed-retap
-data-editbpm
 data-editbpm-arr
 data-fix
 data-fixtyped
@@ -52,13 +51,10 @@ data-recrest
 data-rerec
 data-retry
 data-review
-data-rid
-data-row
 data-showmore
 data-skipbpm
 data-skiptrack
 data-sort
-data-sortk
 data-spd
 data-spdsave
 data-spdskip
@@ -99,7 +95,6 @@ id="panel
 id="rcmsg
 id="ring
 id="root
-id="rows
 id="secs
 id="ta
 id="tapbpm

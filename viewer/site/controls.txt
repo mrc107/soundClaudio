@@ -6,6 +6,7 @@
 <script src="/ui/shelf-digital.js
 <script src="/ui/shelf-filter.js
 <script src="/ui/shell.js
+<script src="/ui/tempo-map.js
 <script src="/ui/what-next.js
 data-bmode
 data-brng
@@ -18,6 +19,7 @@ data-col
 data-csort
 data-cube
 data-current
+data-cv
 data-dsall
 data-dsnone
 data-facet
@@ -54,6 +56,8 @@ data-sortsel
 data-target
 data-tf
 data-tick
+data-todo
+data-toprint
 data-unbpm
 data-unit
 data-unyear
@@ -99,12 +103,15 @@ id="tbpm
 id="tbpmh
 id="tfil
 id="tip
+id="tm
 id="toast
+id="todo
 id="top
 id="tside
 id="tsrc
 id="tw
 id="undo
+id="views
 id="wn
 id="ymax
 id="ymin

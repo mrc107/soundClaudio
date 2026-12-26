@@ -292,7 +292,7 @@ test('page: writes and unknown addresses are refused without any request; the da
 
 test('Collection page: the whole collection, in the shape the app\'s page reads', async () => {
   const d = file(); d.records.push(rec({ id: '3', cube: '', place: 0, title: 'No crate yet' }));
-  assert.equal(RO.shelvesData(d).releases['3'], undefined);                       // Shelves shows only what is on a shelf
+  const s = RO.shelvesData(d); assert.equal(s.releases['3'].cube, ''); assert.ok(!s.cubes.some(c => c.ids.includes('3')));      // in List and on the map, in no crate
   const f = RO.makeFetch(async () => ({ ok: true, json: async () => d }));
   const all = await (await f('/api/collection/all')).json(), one = await (await f('/api/collection?page=1')).json();
   assert.equal(all.state, 'ready'); assert.equal(one.pages, 1); assert.deepEqual(one.items, all.items);

@@ -4,7 +4,7 @@
 html:not(.may-news) .sc-nav .sc-tab[data-section="shops"]:not([aria-current]),
 html.may-news:not(.may-collection) .sc-nav .sc-tab:not([data-section="shops"]),
 /* Shelves */
-#undo,#editlink,#bcbtn,#mv,
+#undo,#editlink,#bcbtn,#mv,#todo,[data-toprint],a[href^="/collection?edit"],
 #bar2,#sumbar,[data-move],[data-print],[data-dsall],[data-dsnone],[data-sall],[data-snone],
 .ctools .segc,#cw th.tk,#cw td.tk,
 #dgbox,#srcbox,details[data-facet="tag"],

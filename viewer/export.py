@@ -149,7 +149,8 @@ def build(shelves, collection, clips_by_id, cover_ids, today):
     for it in owned:
         i = str(it["id"])
         if i not in done:
-            records.append(build_record({**it, "release": it.get("title"), "tracks": []}, "", 0, clips_by_id.get(i), i in cover_ids))
+            src = releases.get(i) if isinstance(releases.get(i), dict) else {**it, "release": it.get("title"), "tracks": []}       # the app knows the tracks of a record without a crate too
+            records.append(build_record(src, "", 0, clips_by_id.get(i), i in cover_ids))
     return {"version": 1, "generated": today, "cubes": cubes, "records": records}
 
 

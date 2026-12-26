@@ -4,6 +4,7 @@
 data-bpm
 data-css
 data-current
+data-cv
 data-fk
 data-fki
 data-fkplay
@@ -22,6 +23,7 @@ data-sc-looks
 data-section
 data-sp
 data-theme
+data-tm
 data-vid
 data-wn-act
 data-wn-details
