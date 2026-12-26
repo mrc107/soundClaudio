@@ -74,3 +74,5 @@ The main session is `7fe50701-aef1-4b6a-8474-10fc98301049` ("soundClaudio main")
   - **Public since 2026-12-24, no login** (`OPEN` in `wrangler.viewer.jsonc` + a Bypass rule in Cloudflare Access). Marco changes Access rules in the dashboard: the `cf` login here may only read them. News has Claudio's OK.
   - Run, test and publish commands: `docs/RUN.md`. The running app needs a restart to get the mail fix and the new previews.
 - 2026-12-24 (late): **new look, stage 1 merged into main on this Mac** (hub and labClaudio; way back: tag `before-stage1`): one player that goes on across tabs, one search box, cover wall, BPM ±8 % and 45-at-33 filters, What next? with good pairings. Not pushed, not deployed. Plan and release order: `docs/PLAN-new-look.md`.
+- 2026-12-26: **layouts (Classic / Tidy / One desk), one Collection with four views, player queue, order subject: merged, pushed and deployed** (app restarted; website; Apps Script @21). No app release. Test list and way back: `HANDOFF-2026-12-26-layouts.md`.
+

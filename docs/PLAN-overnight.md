@@ -17,9 +17,9 @@ Read this first after any pause, limit reset or summary. Tick a line when it is 
 - [ ] 4. Same for the shared site built from the worktree (no edit controls, no private data).
 - [x] 5. Keyboard: queue reorders with arrows, Home, End on the grip; record column keys do not reach the page; list keeps focus on refresh (tested).
 - [x] 6. 20,000 made-up records: every view opens in under 0.5 s in Tidy and One desk (List 0.34, Tracks 0.31, map 0.25, Covers 0.47). Nothing to change.
-- [ ] 6b. Publish. Before: check the live folder is clean and nobody else is working in it; tag both mains `before-layouts`; note the current worker version ids; check new hub commits for names, emails, tokens. Then merge, run the suites on main, push, deploy (`docs/RUN.md`), restart the app, check the pages answer. If a check fails, stop and write it here.
-- [ ] 7. Docs: PLAN-new-look results, app "what is new" text (no version bump), CLAUDE.md state, one handoff note, START-HERE row, DECISIONS entries.
-- [ ] 8. Morning checklist in the handoff: Safari, Mac app window, iPhone, ad blocker, what was published, and how to go back.
+- [ ] 6b. Publish (DONE: tags, merge, suites, push, Apps Script @21, website, app restart. LEFT: public site, after task 4). Before: check the live folder is clean and nobody else is working in it; tag both mains `before-layouts`; note the current worker version ids; check new hub commits for names, emails, tokens. Then merge, run the suites on main, push, deploy (`docs/RUN.md`), restart the app, check the pages answer. If a check fails, stop and write it here.
+- [x] 7. Docs: PLAN-new-look results, app "what is new" text (no version bump), CLAUDE.md state, one handoff note, START-HERE row, DECISIONS entries.
+- [x] 8. Morning checklist in the handoff: Safari, Mac app window, iPhone, ad blocker, what was published, and how to go back.
 - [ ] 9. When all is ticked: delete the cron job, stop the caffeinate process, write the final report.
 
 ## Notes

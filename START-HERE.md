@@ -11,10 +11,11 @@ Last checked 2026-12-24 against the files' dates and first lines (**confirmed**)
 ## Which note for which job
 | Job | Read | Status |
 |---|---|---|
-| **Looks, demo copy, missing players**: where the work stands | `HANDOFF-2026-12-24-looks-demo-players.md` | **current, read first** |
+| **Layouts, one Collection, queue, order subject** (2026-12-26): what is live, what to test, way back | `HANDOFF-2026-12-26-layouts.md` | **current, read first** |
+| **Looks, demo copy, missing players**: where the work stands | `HANDOFF-2026-12-24-looks-demo-players.md` | current |
 | What the "ux" session left: next release (mail fixes, new design), home page request, group buying idea, broken git refs | `HANDOFF-2026-12-24-ux.md` | **current** |
 | **Anything design related**: pages, names, logos, images, install flow, order of design work | `UX-REVIEW.md` (tokens: `labClaudio/DESIGN.md`) | **source of truth** (Marco, 2026-12-24) |
-| **The new look**: stages, where the code is, how to release it | `docs/PLAN-new-look.md` | **current**, stage 1 merged, not released |
+| **The new look**: stages, where the code is, how to release it | `docs/PLAN-new-look.md` | **current**, all stages built and live; no app release |
 | What is being built next: 0.3.1 and after, with agent and model per task | `docs/PLAN-0.3.1.md` | **current**, Stage A approved |
 | Bugs and numbers behind it (labels, shelves, inbox) | `REVIEW.md` | current; its selling points are not in scope |
 | labClaudio 0.3.0 release, what is left (iCloud build gotcha, Pillow 0.3.1, UX items, Juno check) | `HANDOFF-2026-12-24-release-0.3.0.md` | **current** (newest, 2026-12-24 evening) |

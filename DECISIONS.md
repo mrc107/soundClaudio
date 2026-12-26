@@ -213,3 +213,9 @@ Marco wanted to keep the old look, Tidy and the others side by side. Two full la
 - **Decided:** a queue: Playing next, "Play next" and "Add to queue" on releases and tracks, reordered by drag and drop.
 - **Decided:** soundClaudio does no ad blocking; what a visitor's own browser does is their choice.
 - **Plan:** `docs/PLAN-new-look.md`, all five stages approved. Pushes, deploys and releases still need a yes each.
+
+## 2026-12-26: Order mail subject (Marco)
+- **Decided:** the subject of an order mail is `Artist - Title // Label || Cat#`, and the orders page lists the expected arrival date.
+- A part nobody knows is left out, never guessed. **Why:** it goes to a shop.
+- Before sleeping Marco approved commit, push and deploy of the night's work, to test afterwards. No app release.
+

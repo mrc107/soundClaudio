@@ -6,8 +6,8 @@ Chosen by Marco on 2026-12-24 from ten prototypes (`docs/design/alternatives/`, 
 |---|---|---|
 | 1. Tidy + cover wall (4A + covers of 4B) | one player that goes on across tabs, one search box, Covers / Flick / List, BPM ranges and ±8 % filters, What next?, start page | merged, pushed, and live on the public site since 2026-12-25 |
 | 1b. Look picker | Standard, White label, Booth; in Settings and on the start page | merged, pushed, and live on the public site since 2026-12-25 |
-| 2. One desk (1A) | a layout to choose; Collection and Shelves become one section | being built, see the build plan |
-| 3. Tempo map (5A) | a view inside Collection in every layout, using the rules of What next? (`what-next.js`) | being built, see the build plan |
+| 2. One desk (1A) | a layout to choose; Collection and Shelves become one section | built 2026-12-26, live (see the handoff of that day) |
+| 3. Tempo map (5A) | a view inside Collection in every layout, using the rules of What next? (`what-next.js`) | built 2026-12-26, live (see the handoff of that day) |
 
 ## Build plan (approved by Marco on 2026-12-25)
 Decisions: `DECISIONS.md`, 2026-12-25. Built in `~/coding/soundClaudio-layouts` (branch `layouts-queue` in both repos), so the running app is not touched. **Not approved:** pushes, deploys, releases, and the merge into main's running app; each needs Marco's yes.
@@ -30,6 +30,8 @@ Rules for the build:
 - No key pressed in the queue may reach the page (O orders records on New releases). No ad blocking in the app or on the site.
 - New releases gets no queue buttons for now. The queue is kept in `sessionStorage`.
 - Each stage ends with the test suites once and one code review.
+
+**Built on 2026-12-26.** Stage 0 found that YouTube reports "ended" on `http://127.0.0.1` and `localhost` in headless Chrome; Safari, the Mac app, iPhone, ads and ad blockers are still to be tried by hand. 20,000 made-up records: every view opens in under 0.5 s.
 
 Found in the code on 2026-12-25:
 - The prototype's map bands are tied to Marco's crate codes (`FAM` in `docs/design/alternatives/core.js`). For other users they must come from the styles.
