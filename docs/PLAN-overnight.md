@@ -10,7 +10,8 @@ Read this first after any pause, limit reset or summary. Tick a line when it is 
 - One Opus code review for stage 5, no other reviewers. Tests once per group of changes.
 
 ## Tasks, in order
-- [ ] 1. Make the two new layout tests pass; restore any debug lines; commit both repos.
+- [x] 1. Make the two new layout tests pass; restore any debug lines; commit both repos.
+- [ ] 1b. Added by the owner: order mail subject "Artist - Title // Label || Cat#"; the orders page lists the expected arrival date. Tests first.
 - [ ] 2. One review of everything since `557bb13` (labClaudio) / `4605982` (hub): review fixes, layouts, picker. Fix the findings, with tests.
 - [ ] 3. Look at every layout x view at 390, 900, 1120, 1300, 1500 px and in the three looks (headless Chrome). Fix what is broken.
 - [ ] 4. Same for the shared site built from the worktree (no edit controls, no private data).
