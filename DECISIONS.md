@@ -219,3 +219,5 @@ Marco wanted to keep the old look, Tidy and the others side by side. Two full la
 - A part nobody knows is left out, never guessed. **Why:** it goes to a shop.
 - Before sleeping Marco approved commit, push and deploy of the night's work, to test afterwards. No app release.
 
+
+- 2026-12-26: App data (covers, caches, records files) lives outside iCloud, in Application Support. Why: iCloud evicted files and made exports crawl. Copied, not moved.
