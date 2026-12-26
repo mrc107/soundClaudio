@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "download"))
 import getpage                                                                   # noqa: E402  the public page /get
 UI = HERE.parent / "labClaudio/arrivals/ui"
-AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "records.js", "queue.js", "player.js", "covers.js", "covers.css", "what-next.js", "what-next.css", "tempo-map.js", "tempo-map.css",
+AS_IS = ["sound.css", "nav.css", "logo.svg", "shelf-filter.js", "records.js", "queue.js", "player.js", "covers.js", "covers.css", "what-next.js", "what-next.css", "tempo-map.js", "tempo-map.css", "layouts.css", "desk.js",
          "tracker/juno-clips.js", "tracker/vinylfuture-clips.js",
          "tracker/preload-queue.js", "tracker/inbox-keys.js", "tracker/time-filter.js",
          "looks.css"] + ["fonts/" + f for f in ("archivo.woff2", "archivo-ext.woff2", "saira.woff2", "saira-ext.woff2", "courier-prime.woff2", "courier-prime-bold.woff2",
@@ -134,7 +134,7 @@ def make(source, page=SHELVES):
 
 
 # what the shared scripts put on every page (player, search, covers, What next?): their buttons are on the list too
-SCRIPTS, CONTROLS = ["shell.js", "search.js", "queue.js", "player.js", "covers.js", "what-next.js", "tempo-map.js"], "controls-shared.txt"
+SCRIPTS, CONTROLS = ["shell.js", "search.js", "queue.js", "player.js", "covers.js", "what-next.js", "tempo-map.js", "desk.js"], "controls-shared.txt"
 
 
 def controls(source):

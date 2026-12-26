@@ -2,18 +2,24 @@
 <script src="/ui/queue.js
 <script src="/ui/shell.js
 data-bpm
+data-collview
+data-crate
 data-css
 data-current
 data-cv
+data-desk
 data-fk
 data-fki
 data-fkplay
 data-from
 data-i
 data-id
+data-layout
 data-look
+data-open
 data-pick
 data-play
+data-pos
 data-q
 data-qadd
 data-qn
@@ -25,6 +31,7 @@ data-sp
 data-theme
 data-tm
 data-vid
+data-wide
 data-wn-act
 data-wn-details
 data-wn-filter
